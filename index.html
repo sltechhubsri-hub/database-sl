@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>SL Tech Hub - Electronics & Electrical Repair Database (100 Faults)</title>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2937;
+      line-height: 1.55;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    @media print {
+      body { display: none !important; }
+    }
+
+    input, textarea, select, [contenteditable="true"] {
+      user-select: text;
+      -webkit-user-select: text;
+      width: 100%;
+      background-color: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #ff6a00;
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.16);
+    }
+
+    button, a {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .topbar-accent {
+      height: 3px;
+      background: linear-gradient(90deg, #ff6a00, #ff9900, #ea580c);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff7b00, #ea580c);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.22);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ff6a00;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .status-banner {
+      background: #fff7ed;
+      border-bottom: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 12px;
+      text-align: center;
+      padding: 7px 16px;
+    }
+
+    .main-wrap {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-sm {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .auth-box {
+      max-width: 470px;
+      margin: 24px auto;
+    }
+
+    .gate-box {
+      max-width: 600px;
+      margin: 24px auto;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 18px;
+      gap: 6px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 8px;
+    }
+
+    .auth-tab.active {
+      color: #ff6a00;
+      border-bottom-color: #ff6a00;
+      font-weight: 700;
+    }
+
+    .dash-layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .sidebar {
+      width: 265px;
+      flex: 0 0 265px;
+      position: sticky;
+      top: 78px;
+    }
+
+    .content-area {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 1023px) {
+      .dash-layout { flex-direction: column; }
+      .sidebar { width: 100%; flex: none; position: static; }
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 5px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover { background: #f9fafb; color: #111827; border-color: #e5e7eb; }
+    .nav-btn.active { background: #fff7ed; color: #ea580c; border-color: #fdba74; font-weight: 700; }
+
+    .nav-btn.admin-btn { background: #fefce8; color: #a16207; border-color: #fde047; margin-top: 8px; }
+    .nav-btn.admin-btn.active { background: #f59e0b; color: #ffffff; border-color: #f59e0b; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      text-decoration: none;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { opacity: 0.94; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-orange { background: linear-gradient(90deg, #ff7b00, #ea580c); color: #ffffff; }
+    .btn-amber { background: #f59e0b; color: #ffffff; }
+    .btn-sky { background: #0284c7; color: #ffffff; }
+    .btn-success { background: #16a34a; color: #ffffff; padding: 6px 11px; font-size: 11px; }
+    .btn-secondary { background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; padding: 7px 12px; font-size: 12px; font-weight: 600; }
+    .btn-secondary:hover { background: #e5e7eb; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 7px 12px; font-size: 12px; font-weight: 600; }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .pill-orange { background: #ffedd5; color: #c2410c; }
+    .pill-emerald { background: #dcfce7; color: #15803d; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-rose { background: #ffe4e6; color: #be123c; }
+    .pill-sky { background: #e0f2fe; color: #0369a1; }
+
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .field-label { display: block; font-size: 12px; color: #374151; margin-bottom: 5px; font-weight: 600; }
+    .muted { color: #6b7280; font-size: 12px; }
+
+    .info-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 11px 12px; font-size: 12px; color: #1f2937; }
+    .solution-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 11px 12px; font-size: 12px; color: #7c2d12; }
+
+    .alert-box { border-radius: 12px; padding: 12px 14px; font-size: 12px; }
+    .alert-rose { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-orange { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+    .alert-emerald { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+
+    .post-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .post-card:hover { border-color: #fdba74; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07); }
+    .post-thumb-wrap { position: relative; height: 190px; background: #f3f4f6; cursor: pointer; }
+    .post-thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .post-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+    .post-footer { padding: 10px 15px; background: #f9fafb; border-top: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #6b7280; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: middle; }
+    th { color: #4b5563; font-weight: 700; background: #f9fafb; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.85); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-inner { max-width: 880px; width: 100%; position: relative; }
+    .modal-img { width: 100%; max-height: 82vh; object-fit: contain; border-radius: 12px; border: 1px solid #e5e7eb; background: #ffffff; }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+
+  <script>
+    // =========================================================================
+    // FIREBASE CONFIGURATION (smart-cool-solutions)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      enabled: true,
+      apiKey: "AIzaSyB0NOSKJayCktUT05mm8UZmjyBcj4Q8D2c",
+      authDomain: "smart-cool-solutions.firebaseapp.com",
+      databaseURL: "https://smart-cool-solutions-default-rtdb.firebaseio.com",
+      projectId: "smart-cool-solutions",
+      storageBucket: "smart-cool-solutions.firebasestorage.app",
+      messagingSenderId: "923617383177",
+      appId: "1:923617383177:web:f37cf344fe4b3ffcf679d8"
+    };
+
+    const ADMIN_CREDENTIALS = {
+      password: "5287",
+      memberId: "ADM-0001",
+      name: "I. M. A. S. Kumara (Admin)",
+      phone: "0711094820",
+      city: "Anuradhapura"
+    };
+
+    const BANK_DETAILS = {
+      accountNumber: "1168 5705 9243",
+      bankName: "Sampath Bank",
+      accountHolder: "I. M. A. S. Kumara",
+      monthlyFee: "Rs. 100.00"
+    };
+
+    const STORAGE_KEYS = {
+      users: "sl_tech_hybrid_users_v3",
+      loginLogs: "sl_tech_hybrid_login_logs_v1",
+      repairs: "sl_tech_hybrid_repairs_100_v1",
+      spares: "sl_tech_hybrid_spares_v1",
+      saved: "sl_tech_hybrid_saved_v1",
+      sessionUid: "sl_tech_hybrid_session_uid_v3"
+    };
+  </script>
+
+  <script>
+    (function initSecurityShield() {
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        return false;
+      }, { capture: true });
+
+      ["copy", "cut"].forEach(evtName => {
+        document.addEventListener(evtName, function (e) {
+          const tag = (e.target && e.target.tagName || "").toLowerCase();
+          if (tag !== "input" && tag !== "textarea") {
+            e.preventDefault();
+            return false;
+          }
+        }, { capture: true });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        const key = (e.key || "").toLowerCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+        if (
+          e.key === "F12" ||
+          (ctrlOrMeta && e.shiftKey && ["i", "j", "c", "k", "e"].includes(key)) ||
+          (ctrlOrMeta && ["u", "s", "p"].includes(key))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, { capture: true });
+    })();
+  </script>
+
+  <header class="topbar">
+    <div class="topbar-accent"></div>
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <button id="mobileSidebarBtn" type="button" onclick="toggleMobileSidebar()" class="btn btn-secondary hidden">☰ Menu</button>
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1 class="brand-title">SL Tech Repair Hub</h1>
+          <p class="brand-sub">Electronics & Electrical Fault Database (100 Faults Included)</p>
+        </div>
+      </div>
+
+      <div id="navUserArea" class="row-gap hidden">
+        <span id="navMemberIdBadge" class="pill pill-orange hidden"></span>
+        <span id="navSubBadge" class="pill pill-emerald"></span>
+        <span id="navUserName" class="muted" style="color:#111827;font-weight:600;"></span>
+        <button type="button" onclick="exportOfflineBackup()" class="btn btn-secondary">💾 Backup</button>
+        <button type="button" onclick="triggerImportBackup()" class="btn btn-secondary">📂 Restore</button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" onchange="handleImportBackup(event)" class="hidden" />
+        <button type="button" onclick="logoutUser()" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="storageStatusBanner" class="status-banner">
+    💾 <strong>Local + Firebase Sync Ready:</strong> දත්ත Local Storage සහ Firebase Firestore (<code>smart-cool-solutions</code>) සමඟ sync වේ.
+  </div>
+
+  <main class="main-wrap">
+    <!-- AUTH SECTION (PHONE LOGIN + ADMIN LOGIN) -->
+    <section id="authSection" class="auth-box">
+      <div class="card">
+        <div class="auth-tabs">
+          <button id="tabPhoneLoginBtn" type="button" onclick="switchAuthTab('phone')" class="auth-tab active">📱 Member Phone Login</button>
+          <button id="tabAdminLoginBtn" type="button" onclick="switchAuthTab('admin')" class="auth-tab">🛡️ Admin Login</button>
+        </div>
+
+        <!-- 1. MEMBER PHONE NUMBER LOGIN (NO PIN / NO PASSWORD) -->
+        <form id="phoneLoginForm" onsubmit="handlePhoneLogin(event)" class="stack-md">
+          <div class="alert-box alert-orange">
+            ඔබගේ <strong>Phone Number</strong> එක ඇතුළත් කර කෙලින්ම Login වන්න. (PIN හෝ Password අවශ්‍ය නොවේ; ඕනෑම Phone Number එකකින් Login විය හැක.)
+          </div>
+          <div>
+            <label class="field-label">Phone Number (WhatsApp / Mobile) *</label>
+            <input type="tel" id="loginPhoneInput" required placeholder="උදා: 0771234567" style="font-family:monospace;font-size:15px;" />
+          </div>
+          <div>
+            <label class="field-label">Name / City (Optional)</label>
+            <input type="text" id="loginNameInput" placeholder="උදා: කසුන් - අනුරාධපුර" />
+          </div>
+          <button type="submit" id="phoneLoginSubmitBtn" class="btn btn-orange btn-block">Phone Number එකෙන් Login වන්න</button>
+        </form>
+
+        <!-- 2. ADMIN SEPARATE LOGIN -->
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="stack-md hidden">
+          <div class="alert-box alert-orange">
+            🛡️ <strong>Admin Control Access:</strong> Login වූ Members ලාගේ ලැයිස්තුව බැලීමට, Members පාලනය කිරීමට සහ Database පාලනය කිරීමට Admin Password එක ඇතුළත් කරන්න.
+          </div>
+          <div>
+            <label class="field-label">Admin Password</label>
+            <input type="password" id="adminPasswordInput" required placeholder="••••••••••••" style="font-family:monospace;font-size:15px;" />
+          </div>
+          <button type="submit" id="adminLoginSubmitBtn" class="btn btn-amber btn-block">🛡️ Admin Panel Login</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DEACTIVATED NOTICE -->
+    <section id="paymentGateSection" class="gate-box hidden">
+      <div class="card" style="border-color:#fdba74;">
+        <div class="row-gap" style="margin-bottom:14px;">
+          <div class="brand-icon">💳</div>
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">ගිණුම තාවකාලිකව Deactivate කර ඇත</h2>
+            <p class="muted" style="margin:2px 0 0;">
+              Member: <strong id="gateMemberName"></strong> | Phone: <span id="gateMemberPhone" class="pill pill-orange"></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="alert-box alert-rose" style="margin-bottom:14px;">
+          ⛔ <strong>මෙම Phone Number එක Admin විසින් Deactivate කර ඇත.</strong><br/>
+          <span>නැවත සක්‍රීය කරගැනීමට පහත Bank ගිණුම් විස්තර අනුව Admin වෙත දැනුම් දෙන්න.</span>
+        </div>
+
+        <div class="info-box stack-sm" style="margin-bottom:16px;padding:14px;">
+          <div class="row-between">
+            <span>Bank: <strong id="displayBankName">Sampath Bank</strong></span>
+            <span>Name: <strong id="displayAccHolder">I. M. A. S. Kumara</strong></span>
+          </div>
+          <div class="row-between" style="background:#ffffff;padding:10px 12px;border-radius:8px;border:1px solid #d1d5db;">
+            <span id="displayAccNo" style="font-family:monospace;font-size:17px;font-weight:700;letter-spacing:1.5px;color:#111827;">1168 5705 9243</span>
+            <button type="button" onclick="copyBankAcc()" class="btn btn-secondary">Copy</button>
+          </div>
+        </div>
+
+        <button type="button" onclick="logoutUser()" class="btn btn-secondary btn-block">← Login පිටුවට යන්න</button>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="dashboardSection" class="hidden">
+      <div class="dash-layout">
+        <aside id="leftSidebar" class="sidebar card-sm">
+          <div style="padding:4px 8px 10px;margin-bottom:8px;border-bottom:1px solid #e5e7eb;">
+            <span class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Categories & Menu</span>
+          </div>
+
+          <button type="button" onclick="switchDashTab('feed')" data-tab="feed" class="nav-btn active">
+            <span>🔍 Repair Database</span>
+            <span id="totalRepairsBadge" class="pill pill-orange">0</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('add')" data-tab="add" class="nav-btn">
+            <span>➕ අලුත් Repair එකක් දාන්න</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('market')" data-tab="market" class="nav-btn">
+            <span>🛒 Spare Parts Market</span>
+            <span id="marketCountBadge" class="pill pill-amber">0</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('diagram')" data-tab="diagram" class="nav-btn">
+            <span>📐 Diagram Search</span>
+            <span class="pill pill-sky">ONLINE</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('parts')" data-tab="parts" class="nav-btn">
+            <span>🔢 IC & Part Lookup</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('saved')" data-tab="saved" class="nav-btn">
+            <span>📌 Saved Repairs</span>
+            <span id="savedCountBadge" class="pill pill-emerald">0</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('membership')" data-tab="membership" class="nav-btn">
+            <span>📱 My Phone Info</span>
+          </button>
+
+          <button type="button" onclick="switchDashTab('admin')" data-tab="admin" id="btnTabAdmin" class="nav-btn admin-btn hidden">
+            <span>🛡️ Admin Panel</span>
+            <span id="activeMembersCountBadge" class="pill pill-amber" style="background:#f59e0b;color:#ffffff;">0</span>
+          </button>
+        </aside>
+
+        <div class="content-area">
+          <!-- MEMBER PHONE BANNER -->
+          <div id="memberPhoneBanner" class="card-sm hidden" style="border-color:#fdba74;background:#fffaf5;">
+            <div class="row-between">
+              <div class="row-gap" style="gap:20px;">
+                <div>
+                  <span class="muted" style="display:block;">Logged-In Phone Number</span>
+                  <strong id="dashMemberPhone" style="font-family:monospace;font-size:14px;color:#111827;"></strong>
+                </div>
+                <div>
+                  <span class="muted" style="display:block;">Total Logins</span>
+                  <strong id="dashLoginCount" style="font-family:monospace;font-size:14px;color:#ea580c;"></strong>
+                </div>
+              </div>
+              <button type="button" onclick="copyMemberPhone()" class="btn btn-secondary">Copy Phone</button>
+            </div>
+          </div>
+
+          <!-- 1. REPAIR DATABASE FEED -->
+          <div id="tabFeed" class="dash-tab-panel stack-md">
+            <div class="card-sm grid-4">
+              <input type="text" id="searchInput" oninput="renderRepairs()" placeholder="Brand, Model, Fault හෝ IC අංකය search කරන්න..." />
+              <select id="filterType" onchange="renderRepairs()">
+                <option value="ALL">සියලුම වර්ග (Electronic & Electrical)</option>
+                <option value="Electronic">Electronic Items</option>
+                <option value="Electrical">Electrical Items</option>
+              </select>
+              <select id="filterCategory" onchange="renderRepairs()">
+                <option value="ALL">සියලුම Categories</option>
+                <option value="TV / Monitor">TV / Monitor</option>
+                <option value="Audio / Amplifier">Audio / Amplifier</option>
+                <option value="Inverter / UPS / Solar">Inverter / UPS / Solar</option>
+                <option value="Refrigerator / AC">Refrigerator / AC</option>
+                <option value="Washing Machine">Washing Machine</option>
+                <option value="Kitchen Appliances">Rice Cooker / Blender / Oven</option>
+                <option value="Power Tools / Motors">Fans / Motors / Power Tools</option>
+                <option value="Wiring / Switchgear">House Wiring / Breakers</option>
+                <option value="Other">Other</option>
+              </select>
+              <button type="button" onclick="resetRepairFilters()" class="btn btn-secondary">Reset Filter</button>
+            </div>
+            <div id="repairsGrid" class="grid-2"></div>
+          </div>
+
+          <!-- 2. ADD REPAIR FORM -->
+          <div id="tabAdd" class="dash-tab-panel hidden" style="max-width:740px;">
+            <div class="card">
+              <h2 style="margin:0 0 4px;font-size:18px;font-weight:700;color:#111827;">අලුත් Repair Experience එකක් එකතු කරන්න</h2>
+              <p class="muted" style="margin:0 0 16px;">ඔබ විසඳූ දෝෂය පිළිබඳ නිවැරදි විස්තර ඇතුළත් කර database එකට save කරන්න.</p>
+
+              <form onsubmit="submitRepairRecord(event)" class="stack-md">
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">Item Type (වර්ගය)</label>
+                    <select id="repItemType" required>
+                      <option value="Electronic">Electronic Item</option>
+                      <option value="Electrical">Electrical Item</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Category (කාණ්ඩය)</label>
+                    <select id="repCategory" required>
+                      <option value="TV / Monitor">TV / Monitor</option>
+                      <option value="Audio / Amplifier">Audio / Amplifier</option>
+                      <option value="Inverter / UPS / Solar">Inverter / UPS / Solar</option>
+                      <option value="Refrigerator / AC">Refrigerator / AC</option>
+                      <option value="Washing Machine">Washing Machine</option>
+                      <option value="Kitchen Appliances">Rice Cooker / Blender / Oven</option>
+                      <option value="Power Tools / Motors">Fans / Motors / Power Tools</option>
+                      <option value="Wiring / Switchgear">House Wiring / Breakers</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">Brand (වෙළඳ නාමය)</label>
+                    <input type="text" id="repBrand" required placeholder="උදා: Singer, Samsung, LG, Innovex" />
+                  </div>
+                  <div>
+                    <label class="field-label">Model / Board Number</label>
+                    <input type="text" id="repModel" required placeholder="උදා: UA32N4003 / Mainboard TP.V56" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">ආපු Fault එක (Reported Fault / Symptom)</label>
+                  <input type="text" id="repFault" required placeholder="උදා: Power එන්නේ නැත, Standby LED blink වෙනවා, E3 error" />
+                </div>
+
+                <div>
+                  <label class="field-label">Check කරපු කොටස් (Checked Parts & Measurements)</label>
+                  <textarea id="repChecked" rows="2" required placeholder="උදා: Power supply 5V, 12V check කළා. Bridge rectifier සහ main fuse හොඳයි."></textarea>
+                </div>
+
+                <div>
+                  <label class="field-label">දාපු කෑල්ල / විසඳුම (Replaced Component & Solution)</label>
+                  <textarea id="repReplaced" rows="2" required placeholder="උදා: C812 (47uF 50V) capacitor එක සහ OB3350CP IC එක අලුතින් දැම්මා."></textarea>
+                </div>
+
+                <div>
+                  <label class="field-label">Fault එක තිබුණු තැන Photo එක (Optional)</label>
+                  <input type="file" id="repImageFile" accept="image/*" />
+                </div>
+
+                <button type="submit" id="submitRepairBtn" class="btn btn-orange btn-block">Repair Experience එක Publish කරන්න</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- 3. SPARE PARTS MARKET -->
+          <div id="tabMarket" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div class="row-between">
+                <div>
+                  <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">🛒 PCB & Spare Parts Market + Wanted Requests</h2>
+                  <p class="muted" style="margin:3px 0 0;">PCB / Spare parts විකුණන්න, අවශ්‍ය කොටස් සඳහා Wanted Request දාන්න.</p>
+                </div>
+                <div class="row-gap">
+                  <button type="button" onclick="toggleMarketForm('sell')" class="btn btn-orange">+ Sell PCB / Part</button>
+                  <button type="button" onclick="toggleMarketForm('wanted')" class="btn btn-sky">🙋 Post Wanted Request</button>
+                </div>
+              </div>
+
+              <form id="sparePostForm" onsubmit="submitSparePart(event)" class="stack-md hidden" style="padding-top:12px;border-top:1px solid #e5e7eb;">
+                <div class="pill pill-orange" style="align-self:flex-start;">New For-Sale Listing</div>
+                <div class="grid-3">
+                  <div>
+                    <label class="field-label">Part Type</label>
+                    <select id="spareType" required>
+                      <option value="PCB Board">PCB Board (Main / Power / Inverter)</option>
+                      <option value="Other Spare Part">Other Spare Part (Motor / IC / Sensor / etc.)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Condition</label>
+                    <select id="spareCondition" required>
+                      <option value="Used / Tested">Used / Tested OK</option>
+                      <option value="Brand New">Brand New</option>
+                      <option value="Salvage / Parts">Salvage / For Parts</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Price (Rs.)</label>
+                    <input type="number" id="sparePrice" min="0" required placeholder="උදා: 3500" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">PCB / Spare Part Name & Model</label>
+                    <input type="text" id="spareTitle" required placeholder="උදා: TP.V56.PB816 Main Board / LG Washing PCB" />
+                  </div>
+                  <div>
+                    <label class="field-label">Contact Phone / WhatsApp</label>
+                    <input type="tel" id="sparePhone" required placeholder="07X XXXXXXX" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">විස්තරය (Compatibility / Working status / Location)</label>
+                  <textarea id="spareDesc" rows="2" required placeholder="උදා: 32 inch LED TV වලට ගැළපෙනවා. හොඳටම වැඩ. අනුරාධපුර / Courier කළ හැක."></textarea>
+                </div>
+
+                <div>
+                  <label class="field-label">PCB / Spare Part Photo (Optional)</label>
+                  <input type="file" id="spareImageFile" accept="image/*" />
+                </div>
+
+                <button type="submit" id="submitSpareBtn" class="btn btn-orange btn-block">Publish For-Sale Ad</button>
+              </form>
+
+              <form id="wantedPostForm" onsubmit="submitWantedRequest(event)" class="stack-md hidden" style="padding-top:12px;border-top:1px solid #e5e7eb;">
+                <div class="pill pill-sky" style="align-self:flex-start;">New Wanted Request</div>
+                <div class="grid-3">
+                  <div>
+                    <label class="field-label">Needed Type</label>
+                    <select id="wantedType" required>
+                      <option value="PCB Board">PCB Board</option>
+                      <option value="Other Spare Part">Other Spare Part</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Budget / Target Price (Rs.)</label>
+                    <input type="number" id="wantedBudget" min="0" placeholder="උදා: 3000 (Optional)" />
+                  </div>
+                  <div>
+                    <label class="field-label">Contact Phone / WhatsApp</label>
+                    <input type="tel" id="wantedPhone" required placeholder="07X XXXXXXX" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">අවශ්‍ය PCB Code / Spare Part විස්තරය</label>
+                  <input type="text" id="wantedTitle" required placeholder="උදා: Samsung UA32H4003 Power / Main PCB හෝ 12V Inverter Board" />
+                </div>
+
+                <div>
+                  <label class="field-label">අමතර විස්තර (Urgency / Brand / Notes)</label>
+                  <textarea id="wantedDesc" rows="2" required placeholder="උදා: හදිස්සියි, working board එකක් නම් වඩා හොඳයි. අනුරාධපුර අවට හෝ courier."></textarea>
+                </div>
+
+                <button type="submit" id="submitWantedBtn" class="btn btn-sky btn-block">Publish Wanted Request</button>
+              </form>
+            </div>
+
+            <div class="card-sm grid-4">
+              <input type="text" id="spareSearchInput" oninput="renderSpareParts()" placeholder="PCB code, part name, wanted item හෝ city search..." />
+              <select id="marketModeFilter" onchange="renderSpareParts()">
+                <option value="ALL">All (For Sale + Wanted)</option>
+                <option value="SELL">For Sale Only (විකිණීමට)</option>
+                <option value="WANTED">Wanted Only (ඕනෑ කරන කොටස්)</option>
+              </select>
+              <select id="spareFilterType" onchange="renderSpareParts()">
+                <option value="ALL">All Part Types</option>
+                <option value="PCB Board">PCB Boards Only</option>
+                <option value="Other Spare Part">Other Spare Parts Only</option>
+              </select>
+              <button type="button" onclick="resetMarketFilters()" class="btn btn-secondary">Reset Filter</button>
+            </div>
+
+            <div id="sparePartsGrid" class="grid-2"></div>
+          </div>
+
+          <!-- 4. ONLINE CIRCUIT DIAGRAM & SCHEMATIC SEARCH -->
+          <div id="tabDiagram" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">📐 Online Circuit Diagram & Schematic Search</h2>
+                <p class="muted" style="margin:3px 0 0;">Model number, Board code (උදා: TP.V56.PB816), IC number හෝ Inverter/AC model එක ගහලා online diagram / pinout / service manual search කරන්න.</p>
+              </div>
+
+              <div class="grid-3">
+                <input type="text" id="diagramQueryInput" onkeydown="if(event.key==='Enter') runDiagramSearch()" oninput="runDiagramSearch()" placeholder="Model / Board / IC ගහන්න (උදා: TP.V56.PB816)" style="grid-column:span 2;" />
+                <button type="button" onclick="runDiagramSearch()" class="btn btn-sky">🔍 Diagram Search</button>
+              </div>
+
+              <div>
+                <span class="muted" style="display:block;margin-bottom:6px;font-weight:600;">ඉක්මන් Search Samples:</span>
+                <div class="row-gap">
+                  <button type="button" onclick="quickDiagramQuery('TP.V56.PB816 schematic diagram')" class="btn btn-secondary">TV Board TP.V56.PB816</button>
+                  <button type="button" onclick="quickDiagramQuery('OB3350CP pinout datasheet circuit')" class="btn btn-secondary">Backlight IC OB3350CP</button>
+                  <button type="button" onclick="quickDiagramQuery('12V 24V inverter circuit diagram')" class="btn btn-secondary">Inverter Circuit Diagram</button>
+                  <button type="button" onclick="quickDiagramQuery('split AC inverter PCB wiring diagram')" class="btn btn-secondary">AC PCB Wiring</button>
+                </div>
+              </div>
+
+              <div id="diagramSearchLinks" class="grid-3"></div>
+            </div>
+
+            <div class="card stack-sm">
+              <h3 style="margin:0;font-size:15px;font-weight:700;color:#ea580c;">📂 අපේ Database එකේ තියෙන ගැළපෙන Repair Notes</h3>
+              <div id="diagramMatchedRepairs" class="grid-2"></div>
+            </div>
+          </div>
+
+          <!-- 5. IC & PART LOOKUP -->
+          <div id="tabParts" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">🔢 IC, SMD Code & Component Lookup</h2>
+                <p class="muted" style="margin:3px 0 0;">Capacitor value, MOSFET/IC part number හෝ error code එකක් ගහලා save කරපු කෑලි හා online datasheet සොයාගන්න.</p>
+              </div>
+
+              <div class="grid-3">
+                <input type="text" id="partLookupInput" oninput="renderPartLookup()" onkeydown="if(event.key==='Enter') searchPartOnline()" placeholder="උදා: 47uF, 1117, OB3350CP, MOSFET, relay, E3..." style="grid-column:span 2;" />
+                <button type="button" onclick="searchPartOnline()" class="btn btn-sky">🔌 Search Datasheet Online</button>
+              </div>
+
+              <div id="partLookupResults" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- 6. SAVED REPAIRS -->
+          <div id="tabSaved" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">📌 Saved Repair Bookmarks</h2>
+                <p class="muted" style="margin:3px 0 0;">ඔබ Bookmark කරගත් වැදගත් repair records මෙහි පෙන්වයි.</p>
+              </div>
+              <div id="savedRepairsGrid" class="grid-2"></div>
+            </div>
+          </div>
+
+          <!-- 7. MEMBERSHIP INFO -->
+          <div id="tabMembership" class="dash-tab-panel hidden" style="max-width:580px;">
+            <div class="card stack-md">
+              <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">📱 My Phone Info</h2>
+              <div class="info-box stack-sm">
+                <div class="row-between"><span class="muted">Display Name:</span><strong id="memInfoName"></strong></div>
+                <div class="row-between"><span class="muted">Phone Number:</span><strong id="memInfoPhone" style="font-family:monospace;color:#ea580c;"></strong></div>
+                <div class="row-between"><span class="muted">Login Count:</span><strong id="memInfoLoginCount" style="font-family:monospace;color:#15803d;"></strong></div>
+                <div class="row-between"><span class="muted">Sampath Bank Acc:</span><strong style="font-family:monospace;">1168 5705 9243 (I. M. A. S. Kumara)</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. ADMIN PANEL -->
+          <div id="tabAdmin" class="dash-tab-panel hidden stack-md">
+            <!-- LOGGED-IN MEMBERS / LOGIN HISTORY -->
+            <div class="card stack-sm">
+              <div class="row-between">
+                <div>
+                  <h3 style="margin:0;font-size:16px;font-weight:700;color:#15803d;">👥 Logged-In Members (Login වූ අයගේ ලැයිස්තුව)</h3>
+                  <p class="muted" style="margin:2px 0 0;">Phone Number එක දී Login වූ සියලුම අයගේ විස්තර, වාර ගණන සහ අවසන් Login වේලාව මෙහි පෙන්වයි.</p>
+                </div>
+                <button type="button" onclick="clearLoginHistory()" class="btn btn-secondary">Clear History</button>
+              </div>
+              <div id="adminLoggedInUsersList" style="overflow-x:auto;"></div>
+            </div>
+
+            <!-- RECENT LOGIN EVENTS LOG -->
+            <div class="card stack-sm">
+              <h3 style="margin:0;font-size:15px;font-weight:700;color:#b45309;">🕒 Recent Login Activity Log</h3>
+              <div id="adminLoginEventsList" style="overflow-x:auto;"></div>
+            </div>
+
+            <!-- ALL POSTS MONITOR -->
+            <div class="card stack-md">
+              <div class="row-between">
+                <div>
+                  <h3 style="margin:0;font-size:16px;font-weight:700;color:#0369a1;">📋 All Member Posts Monitor (Repairs, For Sale & Wanted)</h3>
+                  <p class="muted" style="margin:2px 0 0;">සියලුම Repair Records, For Sale Ads, සහ Wanted Requests මෙතනින් Admin ට පාලනය කළ හැක.</p>
+                </div>
+                <select id="adminPostTypeFilter" onchange="renderAdminAllPosts()" style="max-width:240px;">
+                  <option value="ALL">All Posts (Repairs + For Sale + Wanted)</option>
+                  <option value="REPAIR">Repair Database Records</option>
+                  <option value="SELL">For Sale Ads (විකිණීමට)</option>
+                  <option value="WANTED">Wanted Requests (ඕනෑ කරන)</option>
+                </select>
+              </div>
+              <div id="adminAllPostsList" class="stack-sm"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- IMAGE PREVIEW MODAL -->
+  <div id="imageModal" onclick="closeImageModal()" class="modal-bg hidden">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span style="color:#ffffff;font-size:12px;font-weight:600;">Image Preview</span>
+        <button type="button" onclick="closeImageModal()" class="btn btn-secondary">✕ Close</button>
+      </div>
+      <img id="modalImgSrc" src="" alt="Preview" class="modal-img" />
+    </div>
+  </div>
+
+  <script>
+    let firebaseDb = null;
+    let firebaseReady = false;
+    let currentUser = null;
+    let currentUserProfile = null;
+    let allRepairs = [];
+    let allSpareParts = [];
+    let savedRepairIds = [];
+
+    try {
+      savedRepairIds = JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || "[]");
+    } catch (e) {
+      savedRepairIds = [];
+    }
+
+    // Initialize Firebase Firestore for smart-cool-solutions
+    (function initFirebaseBridge() {
+      const banner = document.getElementById("storageStatusBanner");
+      if (FIREBASE_CONFIG.enabled && window.firebase && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          firebaseDb = firebase.firestore();
+          firebaseReady = true;
+          banner.innerHTML = `☁️ <strong>Local + Firebase Sync Active (<code>${FIREBASE_CONFIG.projectId}</code>):</strong> දත්ත Local Storage සහ Firebase Firestore දෙකෙහිම save වේ.`;
+          banner.style.background = "#ecfdf5";
+          banner.style.borderColor = "#a7f3d0";
+          banner.style.color = "#065f46";
+        } catch (err) {
+          console.warn("Firebase init error, using Local mode:", err);
+          banner.innerHTML = `⚠️ <strong>Local Mode Active:</strong> Firebase init error (${err.message}). Local Storage දත්ත සාමාන්‍ය පරිදි ක්‍රියා කරයි.`;
+        }
+      }
+    })();
+
+    function syncDocToFirebase(collectionName, docId, payload) {
+      if (!firebaseReady || !firebaseDb) return Promise.resolve();
+      try {
+        return firebaseDb.collection(collectionName).doc(String(docId)).set(payload, { merge: true }).catch(err => {
+          console.warn("Firebase sync error:", err.message);
+        });
+      } catch (err) {
+        console.warn("Firebase sync error:", err.message);
+        return Promise.resolve();
+      }
+    }
+
+    function deleteDocFromFirebase(collectionName, docId) {
+      if (!firebaseReady || !firebaseDb) return Promise.resolve();
+      try {
+        return firebaseDb.collection(collectionName).doc(String(docId)).delete().catch(err => {
+          console.warn("Firebase delete error:", err.message);
+        });
+      } catch (err) {
+        console.warn("Firebase delete error:", err.message);
+        return Promise.resolve();
+      }
+    }
+
+    async function pullCollectionFromFirebase(collectionName) {
+      if (!firebaseReady || !firebaseDb) return null;
+      try {
+        const snap = await firebaseDb.collection(collectionName).get();
+        return snap.docs.map(d => d.data());
+      } catch (err) {
+        console.warn("Firebase pull error:", err.message);
+        return null;
+      }
+    }
+
+    function normalizePhone(raw) {
+      return String(raw || "").replace(/\D+/g, "");
+    }
+
+    function formatWaNumber(rawPhone) {
+      const digits = normalizePhone(rawPhone);
+      if (!digits) return "";
+      if (digits.startsWith("94")) return digits;
+      if (digits.startsWith("0")) return "94" + digits.slice(1);
+      return "94" + digits;
+    }
+
+    function buildHundredRealFaults() {
+      const baseTime = 1764000000000;
+      const rawFaults = [
+        ["Electronic", "TV / Monitor", "Singer", "32-inch LED (TP.V56.PB816)", "Standby red light පත්තු වෙනවා, ON වෙන්නේ නැත", "400V 68uF main cap 310V තියෙනවා; 12V හොඳයි, U5 (1117-1.2V) output 0V.", "U5 (AMS1117-1.2V) LDO regulator IC සහ 10uF 16V SMD capacitor replace කළා."],
+        ["Electronic", "TV / Monitor", "Samsung", "UA32N4003 (BN44-00852A)", "Backlight off, sound හොඳට එනවා", "LED driver boost voltage 95V වෙනුවට 28V; LED strip එකේ open diode/LED එකක් තියෙනවා.", "Backlight LED strip එකේ burnt LED එක replace කර driver current 180mA ට limit කළා."],
+        ["Electronic", "TV / Monitor", "LG", "32LJ500D (EAX67206301)", "Power on වෙලා logo එක ඇවිත් restart වෙනවා", "5V standby stable; eMMC / SPI flash 1.8V line එකේ ripple voltage වැඩියි.", "1.8V buck converter inductor අසල 100uF 6.3V polymer capacitor replace කළා."],
+        ["Electronic", "TV / Monitor", "Innovex", "40-inch FHD LED (CV358H-T42)", "Picture එක upside-down (පණ්ඩිත / යටිකුරු)", "Panel T-CON mirror pin circuit check කළා; service menu MIRROR bit change වෙලා.", "Service mode (Input 2580) ගොස් Panel Mirror option off කර save කළා."],
+        ["Electronic", "TV / Monitor", "Abans", "32-inch LED (HK.T.RT2841P638)", "HDMI port එකෙන් signal එන්නේ නැත", "HDMI 5V line 0V; ESD protection diode array (D401) short වෙලා තිබුණා.", "5V fuse (F2) සහ HDMI ESD diode array replace කළා."],
+        ["Electronic", "TV / Monitor", "Sony", "KDL-32R300C", "Red LED 6 times blink වෙනවා", "Backlight error code 6 blinks; LED current sense resistor R7504 value drift වෙලා.", "LED driver current sense resistor සහ open LED strip repair කළා."],
+        ["Electronic", "TV / Monitor", "Damro", "32-inch LED (TP.SK506S.PB802)", "Sound නැත, speaker terminal voltage 0V", "Audio amplifier IC (TPA3110/CS8673) PVCC 12V තියෙනවා; mute pin high වෙලා.", "Audio amp IC සහ output filter 220uF capacitors replace කළා."],
+        ["Electronic", "TV / Monitor", "TCL", "32S5200", "Vertical lines / half screen white", "LVDS ribbon cable connector corrosion සහ source COF edge contact weak.", "LVDS cable clean කර T-CON VGH/VGL test points check කර contact secure කළා."],
+        ["Electronic", "TV / Monitor", "Hisense", "43A4G", "Remote වැඩ කරන්නේ නැත, panel buttons වැඩ", "IR sensor module 3.3V supply තියෙනවා; IR receiver output pin stuck high.", "TSOP38238 IR receiver sensor එක අලුතින් දැම්මා."],
+        ["Electronic", "TV / Monitor", "Panasonic", "TH-32F200DX", "Power completely dead, fuse blown", "Primary switching MOSFET (7N65) drain-source short සහ current sense 0.22 ohm open.", "7N65 MOSFET, 0.22Ω resistor සහ PWM driver IC replace කළා."],
+        ["Electronic", "TV / Monitor", "Haier", "LE32K6000", "Picture negative / solarized colors", "T-CON gamma buffer IC (AS15-F / RT8901) voltages abnormal.", "Gamma correction IC / T-CON board replace කළා."],
+        ["Electronic", "TV / Monitor", "Sharp", "LC-32LE275X", "Backlight flicker / dim screen", "Boost inductor heating සහ 100V filter capacitor ESR high.", "LED boost capacitor (47uF 160V) සහ Schottky diode replace කළා."],
+        ["Electronic", "TV / Monitor", "Dell", "E2216HV Monitor", "Power LED green, screen black", "CCFL/LED backlight inverter feedback line open; high voltage transformer secondary open.", "Backlight circuit fault isolate කර LED strip / inverter repair කළා."],
+        ["Electronic", "TV / Monitor", "HP", "24mh IPS Monitor", "VGA/HDMI no signal, power button blink", "19V adapter OK; 3.3V/1.8V board regulators hot වෙනවා.", "3.3V DC-DC step-down converter IC සහ 22uF cap replace කළා."],
+        ["Electronic", "TV / Monitor", "Singer", "43-inch Smart TV (R85)", "Wi-Fi connect වෙන්නේ නැත", "USB Wi-Fi module 5V rail drop; Wi-Fi dongle solder joints dry.", "Wi-Fi module 5V rail capacitor සහ USB port resolder කළා."],
+        ["Electronic", "TV / Monitor", "Samsung", "UA40J5200", "Horizontal line at bottom of screen", "T-CON CKV1/CKV2 gate driver clock line short to ground on panel.", "CKV tape masking method මගින් short line isolate කර picture restore කළා."],
+        ["Electronic", "TV / Monitor", "LG", "24MT48AF", "USB pendrive detect වෙන්නේ නැත", "USB 5V power switch IC output 0V; data lines D+/D- OK.", "USB power switch IC (TPS2051) replace කළා."],
+        ["Electronic", "TV / Monitor", "Innovex", "24-inch LED Monitor", "No display, power indicator amber", "LVDS cable loose සහ main board 12V to panel fuse open.", "Panel SMD fuse (1.5A) සහ LVDS cable reseat කළා."],
+        ["Electronic", "Audio / Amplifier", "Singer", "2.1 Home Theater Subwoofer", "Hum / buzz noise loud, audio low", "Filter caps 4700uF 25V bulged; ground loop on RCA input jack.", "Dual 4700uF 25V filter capacitors සහ RCA ground solder joint repair කළා."],
+        ["Electronic", "Audio / Amplifier", "Microlab", "M-200 2.1 Speaker", "One satellite speaker dead", "TDA2030A / LM1875 channel output DC offset 11V තියෙනවා.", "Faulty LM1875 IC සහ 22uF input coupling capacitor replace කළා."],
+        ["Electronic", "Audio / Amplifier", "JBL", "PartyBox / Bluetooth Speaker", "Battery charge වෙන්නේ නැත, battery icon blink", "USB charging port loose; BMS protection IC cut-off mode.", "Micro/Type-C charging port replace කර battery cell voltage balance කළා."],
+        ["Electronic", "Audio / Amplifier", "Yamaha", "Stereo Amplifier (A-S201)", "Protect light blinking, no sound", "Output power transistor pair (2SC5200/2SA1943) collector-emitter short.", "Matched NPN/PNP output transistor pair සහ 0.22Ω emitter resistors replace කළා."],
+        ["Electronic", "Audio / Amplifier", "Sony", "MHC-V13 Party Speaker", "Volume knob jump / erratic control", "Rotary encoder mechanical switch contact bounce.", "Rotary encoder switch replace කර contact cleaner spray කළා."],
+        ["Electronic", "Audio / Amplifier", "Custom", "Class-D PAM8610 / TPA3116 Amp", "Distortion at medium volume", "LC filter 10uH inductor core loose; PVCC supply voltage sag under load.", "24V SMPS output capacitor සහ LC filter coil solder secure කළා."],
+        ["Electronic", "Audio / Amplifier", "F&D", "F380X 2.1 Speaker", "Bluetooth mode switch වෙන්නේ නැත", "BT module 3.3V regulator output 1.4V; AMS1117-3.3V burnt.", "AMS1117-3.3V regulator IC replace කළා."],
+        ["Electronic", "Audio / Amplifier", "Pioneer", "Car Stereo / Head Unit", "Fuse blow වෙනවා power දුන් ගමන්", "Reverse polarity protection diode shorted or internal TDA7388 amp IC shorted.", "TDA7388 quad bridge amp IC සහ 15A fuse replace කළා."],
+        ["Electronic", "Audio / Amplifier", "Ahuja", "PA Mixer Amplifier", "Mic input dead, AUX input works", "Mic pre-amp transistor (BC547) base-collector open; phantom/gain pot dirty.", "BC547 pre-amp transistor සහ gain potentiometer replace කළා."],
+        ["Electronic", "Audio / Amplifier", "Bose", "SoundLink Portable Speaker", "Auto shutoff after 2 seconds", "Li-ion battery pack voltage 5.4V (under-voltage) under load.", "Li-ion battery pack cells replace කර BMS check කළා."],
+        ["Electronic", "Audio / Amplifier", "LG", "XBOOM Mini Hi-Fi", "CD / USB tray stuck", "Loading belt stretched / motor drive IC (BA6208) output weak.", "Loading rubber belt සහ motor driver IC replace කළා."],
+        ["Electronic", "Audio / Amplifier", "Creative", "Inspire T3300", "Subwoofer woofer cone scratching sound", "Voice coil rub / dust cap loose on subwoofer driver.", "Subwoofer voice coil alignment / driver cone repair කළා."],
+        ["Electronic", "Audio / Amplifier", "Akai", "Karaoke Amplifier", "Echo effect නැත", "PT2399 digital echo IC clock cap / 5V supply missing.", "PT2399 echo IC සහ 7805 5V regulator replace කළා."],
+        ["Electronic", "Audio / Amplifier", "Edifier", "R1280T Powered Bookshelf", "Master speaker works, slave speaker silent", "4-pin DIN speaker cable wire break inside jacket.", "4-pin DIN interconnect cable replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "APC", "Back-UPS 650VA / 1100VA", "Continuous beep, battery replace indicator", "12V 7Ah/9Ah SLA battery voltage 9.2V under load; charger float 13.6V.", "12V SLA battery replace කර charge voltage 13.7V calibrate කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Luminous", "Cruze / Eco Watt Inverter", "Mains load transfer click sound, no 230V AC output", "MOSFET bridge (IRF3205 / STP75NF75) gate drive resistor burnt; main relay contact welded.", "Power MOSFETs, 10Ω gate resistors සහ changeover relay replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Microtek", "EB 900 Inverter", "Overload alarm on light load", "Current sense shunt / feedback op-amp (LM324) offset error.", "LM324 op-amp IC සහ feedback divider resistors replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Must / Felicity", "Hybrid Solar Inverter 3kW/5kW", "Error 01 / Bus voltage high-low", "DC-DC boost IGBT/MOSFET සහ bus capacitor bank imbalanced.", "Faulty boost MOSFETs සහ bus capacitors replace කර calibration කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Fronius / GoodWe", "Solar Inverter", "DC isolator / PV input 0V reading", "MC4 connector burnt / solar string fuse blown.", "MC4 connector සහ solar DC fuse replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "V-Guard", "Digital Voltage Stabilizer", "High/Low cut relay chattering", "Input sensing Zener diode / transformer tap relay driver transistor (ULN2003) faulty.", "Relay driver transistor සහ sensing capacitor replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Orange", "Online UPS 1kVA", "Inverter mode switch වෙන්නේ නැත", "Battery fuse blown / inverter driver IC SG3525 no PWM.", "SG3525 PWM controller IC සහ 40A blade fuse replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Su-Kam", "Falcon Sine Wave Inverter", "Sine wave distorted, fan/motor buzz", "LC output filter capacitor (4uF/5uF AC) open or choke loose.", "AC output filter capacitor replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "MPPT Solar Charge Controller", "12V/24V 40A MPPT", "Battery overcharge වෙනවා, 15.8V යනවා", "Battery voltage sense resistor / MOSFET switch shorted ON.", "Charging MOSFET සහ voltage sense divider resistor replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "CyberPower", "UPS 1500VA", "No display on LCD", "Aux power supply 12V/5V transformer primary open.", "Aux SMPS IC / transformer repair කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Surya", "12V to 230V Car Inverter", "50Hz/60Hz frequency unstable", "Timing capacitor / oscillator IC (CD4047/SG3525) faulty.", "Timing capacitor සහ oscillator IC replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Growatt", "Solar Inverter", "AC grid relay trip error", "AC output relay contacts carbonized; grid voltage sensing circuit faulty.", "Grid relay සහ sensing resistors replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "Generic", "Automatic Voltage Regulator (AVR)", "Output stuck at 180V", "Step-up/step-down relays stuck; control PCB 12V relay supply missing.", "12V relay supply capacitor සහ relays replace කළා."],
+        ["Electronic", "Inverter / UPS / Solar", "East", "Rack / Tower UPS", "Fan running full speed always", "Thermal NTC thermistor open or fan speed controller transistor open.", "NTC thermistor sensor replace කළා."],
+        ["Electronic", "Refrigerator / AC", "LG", "Inverter Double Door Fridge", "Compressor start වෙන්නේ නැත, LED blink", "Inverter compressor IPM/driver board 15V supply missing or compressor winding open.", "Compressor winding check කර inverter driver board / relay replace කළා."],
+        ["Electronic", "Refrigerator / AC", "Samsung", "Direct Cool Refrigerator", "Fridge cooling අඩුයි, compressor hot", "PTC starter relay burnt / overload protector tripped.", "PTC starter relay සහ OLP (overload protector) replace කළා."],
+        ["Electronic", "Refrigerator / AC", "Abans / Beko", "Frost-Free Fridge", "Freezer cold, lower compartment warm", "Defrost heater / bimetal thermostat open; ice buildup blocking air damper.", "Defrost bimetal/heater replace කර air duct ice clear කළා."],
+        ["Electronic", "Refrigerator / AC", "Whirlpool", "Single Door Fridge", "Door light on, compressor silent", "Thermostat dial switch contacts stuck open.", "Mechanical capillary thermostat replace කළා."],
+        ["Electronic", "Refrigerator / AC", "Panasonic", "Split AC 12000 BTU", "Error code H11 / Indoor-Outdoor comm error", "Communication signal wire (S) break or optocoupler/comm circuit faulty on PCB.", "Signal wire replace කර PCB communication circuit repair කළා."],
+        ["Electronic", "Refrigerator / AC", "LG", "Dual Inverter Split AC", "CH05 / CH10 error code", "Communication line / fan motor Hall sensor fault.", "Fan motor / communication circuit fault repair කළා."],
+        ["Electronic", "Refrigerator / AC", "Singer", "Split AC", "Water dripping inside room", "Drain pipe clogged with algae/dust or indoor tray level tilted.", "Drain pipe flush කර indoor unit level adjustment කළා."],
+        ["Electronic", "Refrigerator / AC", "Gree", "Split AC", "Outdoor fan spin වෙන්නේ නැත, compressor hot", "Outdoor fan run capacitor (2.5uF/3uF) weak or fan motor bearing seized.", "Fan run capacitor replace කර motor bearing lubricate කළා."],
+        ["Electronic", "Refrigerator / AC", "Daikin", "Inverter AC", "Compressor trips after 5 minutes", "Condenser coil dirty / refrigerant pressure abnormal / thermistor drift.", "Condenser coil wash කර pipe/sensor check කළා."],
+        ["Electronic", "Refrigerator / AC", "Midea", "Split AC", "EC / E6 error on display", "Indoor coil temperature thermistor or outdoor PCB fault.", "Coil NTC thermistor sensor replace කළා."],
+        ["Electronic", "Refrigerator / AC", "Hitachi", "Window / Split AC", "Air flow weak", "Blower wheel dust buildup / indoor fan capacitor weak.", "Blower wheel clean කර fan capacitor replace කළා."],
+        ["Electronic", "Refrigerator / AC", "Damro", "Refrigerator", "Water pooling at bottom inside", "Defrost drain hole blocked.", "Drain hole clear කර warm water flush කළා."],
+        ["Electronic", "Refrigerator / AC", "Carrier", "Split AC", "Beep sound every few seconds, no start", "Remote sensor / indoor PCB power relay faulty.", "Indoor PCB power relay replace කළා."],
+        ["Electronic", "Refrigerator / AC", "Haier", "Split AC", "Cooling weak, frost on suction pipe", "Low refrigerant / air restriction on filter.", "Air filters clean කර gas pressure/leak check කළා."],
+        ["Electronic", "Washing Machine", "LG", "Top Load Inverter Washing Machine", "OE error (Drain error)", "Drain pump impeller blocked with coin/lint or drain pump motor burnt.", "Drain pump filter/impeller clean කර pump motor replace කළා."],
+        ["Electronic", "Washing Machine", "Samsung", "Top Load Washing Machine", "4E / IE error (Water supply error)", "Water inlet solenoid valve mesh clogged or coil open.", "Inlet valve filter clean කර solenoid valve replace කළා."],
+        ["Electronic", "Washing Machine", "Innovex / Singer", "Semi-Auto Twin Tub", "Wash motor hums, drum spin වෙන්නේ නැත", "Wash motor run capacitor (10uF/12uF) weak or drum brake engaged.", "12uF run capacitor replace කර brake cable adjust කළා."],
+        ["Electronic", "Washing Machine", "Singer", "Semi-Auto Twin Tub", "Spin timer ticks, spin basket silent", "Spin motor capacitor (5uF/6uF) weak or lid switch open.", "Spin capacitor සහ spin lid switch replace කළා."],
+        ["Electronic", "Washing Machine", "LG", "Front Load Washing Machine", "DE error (Door lock error)", "Door lock switch assembly faulty or door latch not engaging.", "Door lock switch assembly replace කළා."],
+        ["Electronic", "Washing Machine", "Beko", "Front Load Washing Machine", "Drum rotate වෙන්නේ නැත, water fills", "Drive belt slipped/broken or motor carbon brushes worn out.", "Drive belt / motor brushes replace කළා."],
+        ["Electronic", "Washing Machine", "Whirlpool", "Top Load Washing Machine", "Water level overflow වෙනවා", "Water level pressure sensor hose detached or sensor faulty.", "Pressure sensor tube reconnect කර sensor replace කළා."],
+        ["Electronic", "Washing Machine", "Abans", "Front Load Washing Machine", "Excessive vibration during spin", "Shock absorbers worn out or machine feet uneven.", "Suspension dampers/shockers replace කර level set කළා."],
+        ["Electronic", "Washing Machine", "Panasonic", "Top Load Washing Machine", "Display power on වෙන්නේ නැත", "Main PCB SMPS switching IC / fuse open due to moisture.", "Main PCB moisture clean කර SMPS IC/fuse replace කළා."],
+        ["Electronic", "Washing Machine", "Haier", "Top Load Washing Machine", "Spinning stops mid-cycle with imbalance error", "Laundry load unbalanced or suspension rods weak.", "Load balance කර suspension rods replace කළා."],
+        ["Electrical", "Kitchen Appliances", "Panasonic / Singer", "Automatic Rice Cooker", "Cook light off වෙන්නේ නැත, rice burnt", "Magnetic thermal switch / thermostat center sensor stuck or weak spring.", "Thermal thermostat / magnet switch assembly replace කළා."],
+        ["Electrical", "Kitchen Appliances", "Innovex", "Electric Kettle", "Power on වෙන්නේ නැත, base light off", "Thermal cutout tripped / 360° power base connector contact burnt.", "Power base contacts clean/replace කර thermal fuse check කළා."],
+        ["Electrical", "Kitchen Appliances", "Philips / Singer", "Mixer Grinder / Blender", "Motor sparks / smells burnt, slow RPM", "Motor carbon brushes worn or armature commutator dirty.", "Carbon brushes replace කර commutator clean කළා."],
+        ["Electrical", "Kitchen Appliances", "Samsung / LG", "Microwave Oven", "Oven runs, food cold (not heating)", "High-voltage diode / magnetron / HV capacitor or thermal fuse blown.", "Blown HV fuse / diode / magnetron fault repair කළා (discharge HV cap first)."],
+        ["Electrical", "Kitchen Appliances", "Damro", "Induction Cooker", "E0 / E2 error, pan detect වෙන්නේ නැත", "IGBT (FGA25N120) shorted or 18V driver / thermistor open.", "IGBT, 18V driver resistors සහ thermistor replace කළා."],
+        ["Electrical", "Kitchen Appliances", "Singer", "Electric Iron", "Heat control knob turns, iron cold", "Bimetallic thermostat contacts pitted or heating element open.", "Thermostat contacts dress/replace කර element check කළා."],
+        ["Electrical", "Kitchen Appliances", "Abans", "Toaster / Oven Toaster", "Upper/lower heating element one side dead", "Heating element coil broken or selector switch burnt.", "Broken heating coil / rotary switch replace කළා."],
+        ["Electrical", "Kitchen Appliances", "Philips", "Mixer Grinder", "Jar coupler spins, blade not turning", "Jar coupler thread stripped or motor coupler worn.", "Jar coupler සහ motor coupler set replace කළා."],
+        ["Electrical", "Kitchen Appliances", "Inalsa / Generic", "Electric Kettle", "Water boils, auto shut-off නැත", "Steam vent tube blocked or bimetallic steam switch faulty.", "Steam vent clear කර thermal switch replace කළා."],
+        ["Electrical", "Kitchen Appliances", "Singer", "Microwave Oven", "Turntable plate rotate වෙන්නේ නැත", "230V/21V synchronous turntable motor open.", "Turntable motor replace කළා."],
+        ["Electrical", "Power Tools / Motors", "KDK / Panasonic", "Ceiling Fan", "Fan slow rotation, capacitor warm", "Start/run capacitor (2.5uF 450V) capacity dropped to 0.8uF.", "2.5uF 450V MKP fan capacitor replace කළා."],
+        ["Electrical", "Power Tools / Motors", "Singer", "Pedestal / Table Fan", "Oscillation gear box not moving", "Oscillation worm gear stripped or gear grease dried.", "Oscillation gear set replace කර grease apply කළා."],
+        ["Electrical", "Power Tools / Motors", "Generic", "1HP Water Pump Motor", "Humming sound, impeller not spinning", "Run capacitor (16uF/20uF) weak or centrifugal switch stuck.", "Run capacitor replace කර centrifugal switch/bearing check කළා."],
+        ["Electrical", "Power Tools / Motors", "Bosch / Makita", "Angle Grinder / Drill", "Trigger switch works, motor intermittent", "Carbon brushes worn down or armature winding open.", "Carbon brushes pair replace කළා."],
+        ["Electrical", "Power Tools / Motors", "KDK", "Exhaust Fan", "Louvers not opening / motor slow", "Shutter mechanism jammed or capacitor weak.", "Shutter mechanism clean කර capacitor replace කළා."],
+        ["Electrical", "Power Tools / Motors", "Generic", "Submersible Water Pump", "MCB trips immediately on power on", "Motor winding insulation breakdown / earth leakage to body.", "Motor rewinding / cable insulation repair කළා."],
+        ["Electrical", "Power Tools / Motors", "Singer", "Ceiling Fan", "Fan wobbles / makes metallic click", "Downrod rubber bush worn or blade pitch bent.", "Rubber bush replace කර blades balance කළා."],
+        ["Electrical", "Power Tools / Motors", "Generic", "Wall Fan", "Pull cord switch not changing speed", "Pull chain 3-speed rotary switch contacts burnt.", "Pull chain speed switch replace කළා."],
+        ["Electrical", "Power Tools / Motors", "Generic", "Water Pump", "Water pressure low, motor runs normal", "Foot valve jammed / suction pipe air leak / impeller worn.", "Foot valve clean කර suction joint air leak seal කළා."],
+        ["Electrical", "Power Tools / Motors", "Bosch", "Rotary Hammer Drill", "Hammering weak, chuck spins", "Pneumatic piston O-ring worn / grease dried.", "Piston O-ring replace කර hammer grease දැම්මා."],
+        ["Electrical", "Wiring / Switchgear", "ACL / Orange", "RCD / RCCB Breaker", "RCCB trips immediately when switched ON", "Neutral-to-earth fault in wiring or faulty appliance earth leakage.", "Earth leakage circuit isolate කර faulty line/appliance fix කළා."],
+        ["Electrical", "Wiring / Switchgear", "Clipsal / Orange", "MCB Distribution Board", "MCB trips on heavy load", "Circuit overloaded or loose neutral/live terminal causing heating.", "Load distribute කර loose screw terminals tight කළා."],
+        ["Electrical", "Wiring / Switchgear", "Generic", "Two-Way Staircase Switch", "One switch works, other switch dead", "Traveler wire loose in switch box or switch contact burnt.", "Two-way switch replace කර traveler wire connections secure කළා."],
+        ["Electrical", "Wiring / Switchgear", "ACL / Generic", "Main Distribution Box", "Voltage drop at far socket (185V)", "Loose junction/neutral joint or undersized wire on long run.", "Loose joint re-terminate කර voltage drop check කළා."],
+        ["Electrical", "Wiring / Switchgear", "Generic", "Socket Outlet", "Socket scorched / loose plug fit", "Phosphor bronze internal grip spring loose; high resistance heating.", "Heavy-duty socket outlet replace කර terminals tight කළා."],
+        ["Electrical", "Wiring / Switchgear", "Generic", "Ceiling Rose / Pendant Holder", "Bulb flickers on/off", "Center brass contact flattened or loose wire under terminal.", "Bulb holder center contact pull/replace කර wire tight කළා."],
+        ["Electrical", "Wiring / Switchgear", "Orange / ACL", "Changeover Switch (100A/63A)", "Generator/Inverter supply not passing", "Blade contacts carbonized or cam shaft misaligned.", "Contacts clean/dress කර changeover switch replace කළා."],
+        ["Electronic", "Other", "Generic", "12V 5A/10A SMPS Power Supply", "Output voltage pulsing (12V -> 4V -> 12V)", "Secondary feedback optocoupler (PC817) or TL431 / output cap faulty.", "Output filter capacitor (1000uF 16V) සහ PC817 optocoupler replace කළා."],
+        ["Electronic", "Other", "Generic", "LED Flood Light 50W/100W", "LED array flickering / dark patches", "LED driver constant-current IC faulty or SMD LED burnt.", "Faulty LED driver / burnt SMD LED chip replace කළා."],
+        ["Electronic", "Other", "Generic", "Digital Multimeter / Soldering Station", "Display dim / iron tip not heating", "9V battery weak or heating element / thermocouple open.", "Battery / heating element replace කළා."]
+      ];
+
+      return rawFaults.map((item, idx) => ({
+        id: `rep_seed_${String(idx + 1).padStart(3, "0")}`,
+        authorUid: "admin_master",
+        authorMemberId: "ADM-0001",
+        authorName: "I. M. A. S. Kumara",
+        authorCity: "Anuradhapura",
+        itemType: item[0],
+        category: item[1],
+        brand: item[2],
+        model: item[3],
+        faultTitle: item[4],
+        checkedParts: item[5],
+        replacedPart: item[6],
+        imageUrl: "",
+        createdAt: baseTime - (idx * 60000)
+      }));
+    }
+
+    function initDemoData() {
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.repairs) || "null");
+      if (!Array.isArray(existing) || existing.length < 100) {
+        const seeded = buildHundredRealFaults();
+        const customOnes = Array.isArray(existing)
+          ? existing.filter(r => !String(r.id || "").startsWith("rep_seed_"))
+          : [];
+        const merged = [...customOnes, ...seeded];
+        localStorage.setItem(STORAGE_KEYS.repairs, JSON.stringify(merged));
+        if (firebaseReady) {
+          seeded.slice(0, 25).forEach(r => syncDocToFirebase("repairs", r.id, r));
+        }
+      }
+
+      if (!localStorage.getItem(STORAGE_KEYS.spares)) {
+        const sampleSpares = [
+          {
+            id: "spare_sample_1",
+            listingType: "SELL",
+            sellerUid: "admin_master",
+            sellerMemberId: "ADM-0001",
+            sellerName: "I. M. A. S. Kumara",
+            sellerCity: "Anuradhapura",
+            partType: "PCB Board",
+            condition: "Used / Tested",
+            price: 4500,
+            title: "TP.V56.PB816 Universal LED TV Main Board",
+            phone: "0711094820",
+            description: "Tested OK, HDMI / USB / AV ports සියල්ල හොඳට වැඩ කරනවා. 32-43 inch panels වලට ගැළපේ.",
+            imageUrl: "",
+            sold: false,
+            createdAt: Date.now() - 1800000
+          },
+          {
+            id: "wanted_sample_1",
+            listingType: "WANTED",
+            sellerUid: "admin_master",
+            sellerMemberId: "ADM-0001",
+            sellerName: "I. M. A. S. Kumara",
+            sellerCity: "Anuradhapura",
+            partType: "PCB Board",
+            condition: "Wanted Request",
+            price: 3500,
+            title: "LG Front Load Washing Machine Inverter PCB",
+            phone: "0711094820",
+            description: "Working PCB එකක් හෝ fault නැති board එකක් අවශ්‍යයි.",
+            imageUrl: "",
+            sold: false,
+            createdAt: Date.now() - 900000
+          }
+        ];
+        localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(sampleSpares));
+      }
+    }
+
+    document.getElementById("displayAccNo").textContent = BANK_DETAILS.accountNumber;
+    document.getElementById("displayBankName").textContent = BANK_DETAILS.bankName;
+    document.getElementById("displayAccHolder").textContent = BANK_DETAILS.accountHolder;
+
+    initDemoData();
+
+    function buildAdminProfile() {
+      return {
+        uid: "admin_master",
+        memberId: ADMIN_CREDENTIALS.memberId,
+        name: ADMIN_CREDENTIALS.name,
+        phone: ADMIN_CREDENTIALS.phone,
+        city: ADMIN_CREDENTIALS.city,
+        role: "admin",
+        status: "active",
+        loginCount: 1,
+        lastLoginAt: Date.now()
+      };
+    }
+
+    function isAdminUser(prof = currentUserProfile) {
+      return Boolean(prof && prof.role === "admin");
+    }
+
+    function recordMemberLogin(rawPhone, customName = "") {
+      const digits = normalizePhone(rawPhone);
+      const now = Date.now();
+      let users = {};
+      try {
+        users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}");
+      } catch (e) {
+        users = {};
+      }
+      const uid = "usr_" + digits;
+
+      let prof = users[uid];
+      if (prof) {
+        prof.phone = rawPhone.trim();
+        if (customName) prof.name = customName.trim();
+        prof.loginCount = Number(prof.loginCount || 0) + 1;
+        prof.lastLoginAt = now;
+        if (!prof.status) prof.status = "active";
+      } else {
+        prof = {
+          uid,
+          memberId: "PH-" + digits.slice(-6),
+          phone: rawPhone.trim(),
+          name: customName.trim() || ("Tech " + rawPhone.trim()),
+          city: "",
+          role: "tech",
+          status: "active",
+          loginCount: 1,
+          firstLoginAt: now,
+          lastLoginAt: now
+        };
+      }
+
+      users[uid] = prof;
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+      syncDocToFirebase("users", uid, prof);
+
+      // Add login event to loginLogs
+      let logs = [];
+      try {
+        logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.loginLogs) || "[]");
+      } catch (e) {
+        logs = [];
+      }
+      const logEntry = {
+        id: "log_" + now + "_" + Math.floor(Math.random() * 1000),
+        uid,
+        phone: prof.phone,
+        name: prof.name,
+        loginCount: prof.loginCount,
+        loggedInAt: now
+      };
+      logs.unshift(logEntry);
+      if (logs.length > 200) logs.length = 200;
+      localStorage.setItem(STORAGE_KEYS.loginLogs, JSON.stringify(logs));
+      syncDocToFirebase("login_logs", logEntry.id, logEntry);
+
+      return prof;
+    }
+
+    (function bootApp() {
+      const savedUid = localStorage.getItem(STORAGE_KEYS.sessionUid);
+      if (!savedUid) {
+        showSection("authSection");
+      } else if (savedUid === "admin_master") {
+        currentUser = { uid: "admin_master" };
+        currentUserProfile = buildAdminProfile();
+        routeUser();
+      } else {
+        let users = {};
+        try {
+          users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}");
+        } catch (e) {
+          users = {};
+        }
+        const prof = users[savedUid];
+        if (!prof) {
+          localStorage.removeItem(STORAGE_KEYS.sessionUid);
+          showSection("authSection");
+        } else {
+          currentUser = { uid: savedUid };
+          currentUserProfile = prof;
+          routeUser();
+        }
+      }
+
+      if (firebaseReady) {
+        pullCollectionFromFirebase("users").then(remoteUsers => {
+          if (remoteUsers && remoteUsers.length) {
+            const localUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}");
+            remoteUsers.forEach(u => {
+              if (u && u.uid) {
+                localUsers[u.uid] = Object.assign({}, localUsers[u.uid] || {}, u);
+              }
+            });
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(localUsers));
+            if (isAdminUser()) loadAdminData();
+          }
+        });
+
+        pullCollectionFromFirebase("login_logs").then(remoteLogs => {
+          if (remoteLogs && remoteLogs.length) {
+            const localLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.loginLogs) || "[]");
+            const map = new Map();
+            localLogs.forEach(l => { if (l && l.id) map.set(l.id, l); });
+            remoteLogs.forEach(l => { if (l && l.id) map.set(l.id, l); });
+            const mergedLogs = Array.from(map.values())
+              .sort((a, b) => (b.loggedInAt || 0) - (a.loggedInAt || 0))
+              .slice(0, 200);
+            localStorage.setItem(STORAGE_KEYS.loginLogs, JSON.stringify(mergedLogs));
+            if (isAdminUser()) loadAdminData();
+          }
+        });
+      }
+    })();
+
+    function switchAuthTab(tab) {
+      document.getElementById("phoneLoginForm").classList.toggle("hidden", tab !== "phone");
+      document.getElementById("adminLoginForm").classList.toggle("hidden", tab !== "admin");
+
+      document.getElementById("tabPhoneLoginBtn").className = tab === "phone" ? "auth-tab active" : "auth-tab";
+      document.getElementById("tabAdminLoginBtn").className = tab === "admin" ? "auth-tab active" : "auth-tab";
+    }
+
+    function handlePhoneLogin(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("loginPhoneInput").value.trim();
+      const customName = document.getElementById("loginNameInput").value.trim();
+      const phoneDigits = normalizePhone(rawPhone);
+
+      if (!phoneDigits || phoneDigits.length < 7) {
+        alert("කරුණාකර වලංගු Phone Number එකක් ඇතුළත් කරන්න.");
+        return;
+      }
+
+      try {
+        const prof = recordMemberLogin(rawPhone, customName);
+        currentUser = { uid: prof.uid };
+        currentUserProfile = prof;
+        localStorage.setItem(STORAGE_KEYS.sessionUid, prof.uid);
+        document.getElementById("phoneLoginForm").reset();
+        routeUser();
+      } catch (err) {
+        alert("Login Error: " + err.message);
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const pw = document.getElementById("adminPasswordInput").value;
+      if (pw !== ADMIN_CREDENTIALS.password) {
+        alert("Admin Password වැරදියි!");
+        document.getElementById("adminPasswordInput").value = "";
+        return;
+      }
+
+      const adminProf = buildAdminProfile();
+      currentUser = { uid: "admin_master" };
+      currentUserProfile = adminProf;
+      localStorage.setItem(STORAGE_KEYS.sessionUid, "admin_master");
+      document.getElementById("adminLoginForm").reset();
+      routeUser();
+      switchDashTab("admin");
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(STORAGE_KEYS.sessionUid);
+      currentUser = null;
+      currentUserProfile = null;
+      document.getElementById("navUserArea").classList.add("hidden");
+      document.getElementById("mobileSidebarBtn").classList.add("hidden");
+      document.getElementById("btnTabAdmin").classList.add("hidden");
+      document.getElementById("tabAdmin").classList.add("hidden");
+      showSection("authSection");
+    }
+
+    function routeUser() {
+      if (!currentUserProfile) return showSection("authSection");
+
+      const adminAllowed = isAdminUser();
+      document.getElementById("btnTabAdmin").classList.toggle("hidden", !adminAllowed);
+      if (!adminAllowed) {
+        document.getElementById("tabAdmin").classList.add("hidden");
+      }
+
+      document.getElementById("navUserArea").classList.remove("hidden");
+      document.getElementById("navUserName").textContent = currentUserProfile.name || currentUserProfile.phone || "";
+
+      if (currentUserProfile.phone) {
+        if (!document.getElementById("sparePhone").value) {
+          document.getElementById("sparePhone").value = currentUserProfile.phone;
+        }
+        if (!document.getElementById("wantedPhone").value) {
+          document.getElementById("wantedPhone").value = currentUserProfile.phone;
+        }
+      }
+
+      const idBadge = document.getElementById("navMemberIdBadge");
+      idBadge.textContent = currentUserProfile.phone || currentUserProfile.memberId || "";
+      idBadge.classList.toggle("hidden", !(currentUserProfile.phone || currentUserProfile.memberId));
+
+      const badge = document.getElementById("navSubBadge");
+      const isDeactivated = !adminAllowed && currentUserProfile.status === "deactivated";
+
+      if (!isDeactivated) {
+        badge.textContent = adminAllowed ? "ADMIN" : "LOGGED IN";
+        badge.className = "pill pill-emerald";
+        document.getElementById("mobileSidebarBtn").classList.remove("hidden");
+
+        document.getElementById("memInfoName").textContent = currentUserProfile.name || "Technician";
+        document.getElementById("memInfoPhone").textContent = currentUserProfile.phone || "-";
+        document.getElementById("memInfoLoginCount").textContent = String(currentUserProfile.loginCount || 1);
+
+        updateSavedBadge();
+        showSection("dashboardSection");
+        loadRepairsFeed();
+        loadSparePartsFeed();
+
+        if (!adminAllowed) {
+          document.getElementById("memberPhoneBanner").classList.remove("hidden");
+          document.getElementById("dashMemberPhone").textContent = currentUserProfile.phone || "-";
+          document.getElementById("dashLoginCount").textContent = String(currentUserProfile.loginCount || 1);
+        } else {
+          document.getElementById("memberPhoneBanner").classList.add("hidden");
+          loadAdminData();
+        }
+      } else {
+        badge.textContent = "DEACTIVATED";
+        badge.className = "pill pill-rose";
+        document.getElementById("gateMemberName").textContent = currentUserProfile.name || "Technician";
+        document.getElementById("gateMemberPhone").textContent = currentUserProfile.phone || "";
+        showSection("paymentGateSection");
+      }
+    }
+
+    function showSection(id) {
+      ["authSection", "paymentGateSection", "dashboardSection"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
+      });
+    }
+
+    function copyBankAcc() {
+      navigator.clipboard.writeText(BANK_DETAILS.accountNumber.replace(/\s+/g, ""));
+      alert("Sampath Bank Account Number (" + BANK_DETAILS.accountNumber + ") Copy විය!");
+    }
+
+    function copyMemberPhone() {
+      navigator.clipboard.writeText(currentUserProfile.phone || "");
+      alert("Phone Number Copy විය!");
+    }
+
+    function compressImage(file, maxWidth = 760, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve("");
+        if (!file.type || !file.type.startsWith("image/")) {
+          return reject(new Error("කරුණාකර වලංගු image ෆයිල් එකක් තෝරන්න."));
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          return reject(new Error("Image size එක 15MB ට වඩා අඩු විය යුතුයි."));
+        }
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
+      });
+    }
+
+    function toggleMobileSidebar() {
+      document.getElementById("leftSidebar").classList.toggle("hidden");
+    }
+
+    function switchDashTab(tab) {
+      if (tab === "admin" && !isAdminUser()) {
+        alert("Admin Panel access is restricted to Admin only.");
+        tab = "feed";
+      }
+
+      const panelMap = {
+        feed: "tabFeed",
+        add: "tabAdd",
+        market: "tabMarket",
+        diagram: "tabDiagram",
+        parts: "tabParts",
+        saved: "tabSaved",
+        membership: "tabMembership",
+        admin: "tabAdmin"
+      };
+
+      Object.values(panelMap).forEach(panelId => document.getElementById(panelId).classList.add("hidden"));
+      if (panelMap[tab]) document.getElementById(panelMap[tab]).classList.remove("hidden");
+
+      const adminAllowed = isAdminUser();
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isCurrent = btn.getAttribute("data-tab") === tab;
+        if (btn.id === "btnTabAdmin") {
+          if (!adminAllowed) { btn.classList.add("hidden"); return; }
+          btn.className = isCurrent ? "nav-btn admin-btn active" : "nav-btn admin-btn";
+          return;
+        }
+        btn.className = isCurrent ? "nav-btn active" : "nav-btn";
+      });
+
+      if (tab === "market") loadSparePartsFeed();
+      if (tab === "saved") renderSavedRepairs();
+      if (tab === "parts") renderPartLookup();
+      if (tab === "diagram") runDiagramSearch();
+      if (tab === "admin" && adminAllowed) loadAdminData();
+
+      if (window.innerWidth < 1024) document.getElementById("leftSidebar").classList.add("hidden");
+    }
+
+    function toggleMarketForm(mode) {
+      const sellForm = document.getElementById("sparePostForm");
+      const wantedForm = document.getElementById("wantedPostForm");
+      if (mode === "sell") { sellForm.classList.toggle("hidden"); wantedForm.classList.add("hidden"); }
+      else { wantedForm.classList.toggle("hidden"); sellForm.classList.add("hidden"); }
+    }
+
+    function resetRepairFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterType").value = "ALL";
+      document.getElementById("filterCategory").value = "ALL";
+      renderRepairs();
+    }
+
+    function resetMarketFilters() {
+      document.getElementById("spareSearchInput").value = "";
+      document.getElementById("marketModeFilter").value = "ALL";
+      document.getElementById("spareFilterType").value = "ALL";
+      renderSpareParts();
+    }
+
+    async function submitRepairRecord(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitRepairBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving Repair Record...";
+
+      try {
+        const file = document.getElementById("repImageFile").files[0];
+        const imageUrl = await compressImage(file);
+
+        const record = {
+          id: "rep_" + Date.now(),
+          authorUid: currentUser.uid,
+          authorMemberId: currentUserProfile.phone || currentUserProfile.memberId || "",
+          authorName: currentUserProfile.name || currentUserProfile.phone || "Technician",
+          authorCity: currentUserProfile.city || "",
+          itemType: document.getElementById("repItemType").value,
+          category: document.getElementById("repCategory").value,
+          brand: document.getElementById("repBrand").value.trim(),
+          model: document.getElementById("repModel").value.trim(),
+          faultTitle: document.getElementById("repFault").value.trim(),
+          checkedParts: document.getElementById("repChecked").value.trim(),
+          replacedPart: document.getElementById("repReplaced").value.trim(),
+          imageUrl,
+          createdAt: Date.now()
+        };
+
+        const reps = JSON.parse(localStorage.getItem(STORAGE_KEYS.repairs) || "[]");
+        reps.unshift(record);
+        localStorage.setItem(STORAGE_KEYS.repairs, JSON.stringify(reps));
+        syncDocToFirebase("repairs", record.id, record);
+
+        e.target.reset();
+        alert("Repair Experience එක සාර්ථකව එකතු විය!");
+        loadRepairsFeed();
+        switchDashTab("feed");
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Repair Experience එක Publish කරන්න";
+      }
+    }
+
+    function loadRepairsFeed() {
+      allRepairs = JSON.parse(localStorage.getItem(STORAGE_KEYS.repairs) || "[]");
+      document.getElementById("totalRepairsBadge").textContent = allRepairs.length;
+      renderRepairs();
+      if (isAdminUser()) renderAdminAllPosts();
+
+      if (firebaseReady) {
+        pullCollectionFromFirebase("repairs").then(remote => {
+          if (remote && remote.length) {
+            const localList = JSON.parse(localStorage.getItem(STORAGE_KEYS.repairs) || "[]");
+            const mergedMap = new Map();
+            localList.forEach(item => { if (item && item.id) mergedMap.set(item.id, item); });
+            remote.forEach(item => { if (item && item.id) mergedMap.set(item.id, item); });
+            const combined = Array.from(mergedMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            localStorage.setItem(STORAGE_KEYS.repairs, JSON.stringify(combined));
+            allRepairs = combined;
+            document.getElementById("totalRepairsBadge").textContent = allRepairs.length;
+            renderRepairs();
+            if (isAdminUser()) renderAdminAllPosts();
+          }
+        });
+      }
+    }
+
+    function buildRepairCardHtml(r) {
+      const isSaved = savedRepairIds.includes(r.id);
+      const canDelete = currentUserProfile && (isAdminUser() || (currentUser && r.authorUid === currentUser.uid));
+      return `
+        <article class="post-card">
+          <div>
+            ${r.imageUrl ? `
+              <div class="post-thumb-wrap" onclick="openImageModal('${encodeURIComponent(r.imageUrl)}')">
+                <img src="${escapeAttr(r.imageUrl)}" alt="Fault Location" class="post-thumb" />
+                <span class="pill pill-orange" style="position:absolute;top:10px;left:10px;">
+                  ${escapeHtml(r.itemType)} • ${escapeHtml(r.category)}
+                </span>
+                <button type="button" onclick="event.stopPropagation(); toggleSaveRepair('${escapeAttr(r.id)}')"
+                  class="btn ${isSaved ? 'btn-amber' : 'btn-secondary'}" style="position:absolute;top:10px;right:10px;padding:4px 10px;font-size:11px;">
+                  ${isSaved ? '📌 Saved' : '+ Save'}
+                </button>
+                <span class="pill" style="position:absolute;bottom:10px;right:10px;background:rgba(17,24,39,0.78);color:#fff;">🔍 Zoom Photo</span>
+              </div>
+            ` : `
+              <div class="row-between" style="padding:14px 15px 0;">
+                <span class="pill pill-orange">${escapeHtml(r.itemType)} • ${escapeHtml(r.category)}</span>
+                <button type="button" onclick="toggleSaveRepair('${escapeAttr(r.id)}')"
+                  class="btn ${isSaved ? 'btn-amber' : 'btn-secondary'}" style="padding:4px 10px;font-size:11px;">
+                  ${isSaved ? '📌 Saved' : '+ Save'}
+                </button>
+              </div>
+            `}
+
+            <div class="post-body">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#ea580c;">${escapeHtml(r.brand)} — ${escapeHtml(r.model)}</div>
+                <h3 style="margin:3px 0 0;font-size:15px;font-weight:700;color:#111827;">⚠️ ${escapeHtml(r.faultTitle)}</h3>
+              </div>
+
+              <div class="info-box">
+                <div style="font-weight:700;color:#374151;margin-bottom:3px;">🔎 Check කරපු කොටස්:</div>
+                <div>${escapeHtml(r.checkedParts)}</div>
+              </div>
+
+              <div class="solution-box">
+                <div style="font-weight:700;color:#9a3412;margin-bottom:3px;">✅ දාපු කෑල්ල / විසඳුම:</div>
+                <div>${escapeHtml(r.replacedPart)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="post-footer">
+            <span>👨‍🔧 ${escapeHtml(r.authorName)} ${r.authorMemberId ? `[${escapeHtml(r.authorMemberId)}]` : ""}</span>
+            <div class="row-gap">
+              <span>${new Date(r.createdAt || Date.now()).toLocaleDateString()}</span>
+              ${canDelete ? `<button type="button" onclick="deleteRepairRecord('${escapeAttr(r.id)}')" class="btn btn-danger" style="padding:3px 8px;font-size:11px;">Delete</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRepairs() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const typeFilter = document.getElementById("filterType").value;
+      const catFilter = document.getElementById("filterCategory").value;
+
+      const filtered = allRepairs.filter(r => {
+        const matchType = typeFilter === "ALL" || r.itemType === typeFilter;
+        const matchCat = catFilter === "ALL" || r.category === catFilter;
+        const text = `${r.brand} ${r.model} ${r.faultTitle} ${r.checkedParts} ${r.replacedPart}`.toLowerCase();
+        return matchType && matchCat && (!q || text.includes(q));
+      });
+
+      const grid = document.getElementById("repairsGrid");
+      grid.innerHTML = filtered.length === 0
+        ? `<div class="card-sm muted" style="grid-column:1/-1;text-align:center;padding:28px;">ගැළපෙන repair records හමු නොවීය.</div>`
+        : filtered.map(r => buildRepairCardHtml(r)).join("");
+    }
+
+    function deleteRepairRecord(id) {
+      if (!confirm("මෙම Repair Record එක delete කරන්නද?")) return;
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.repairs) || "[]").filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.repairs, JSON.stringify(list));
+      deleteDocFromFirebase("repairs", id);
+      savedRepairIds = savedRepairIds.filter(x => x !== id);
+      localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(savedRepairIds));
+      updateSavedBadge();
+      loadRepairsFeed();
+      renderSavedRepairs();
+    }
+
+    async function submitSparePart(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitSpareBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Ad...";
+
+      try {
+        const file = document.getElementById("spareImageFile").files[0];
+        const imageUrl = await compressImage(file);
+
+        const item = {
+          id: "spare_" + Date.now(),
+          listingType: "SELL",
+          sellerUid: currentUser.uid,
+          sellerMemberId: currentUserProfile.phone || currentUserProfile.memberId || "",
+          sellerName: currentUserProfile.name || currentUserProfile.phone || "Technician",
+          sellerCity: currentUserProfile.city || "",
+          partType: document.getElementById("spareType").value,
+          condition: document.getElementById("spareCondition").value,
+          price: Number(document.getElementById("sparePrice").value || 0),
+          title: document.getElementById("spareTitle").value.trim(),
+          phone: document.getElementById("sparePhone").value.trim(),
+          description: document.getElementById("spareDesc").value.trim(),
+          imageUrl,
+          sold: false,
+          createdAt: Date.now()
+        };
+
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.spares) || "[]");
+        list.unshift(item);
+        localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(list));
+        syncDocToFirebase("spares", item.id, item);
+
+        document.getElementById("sparePrice").value = "";
+        document.getElementById("spareTitle").value = "";
+        document.getElementById("spareDesc").value = "";
+        document.getElementById("spareImageFile").value = "";
+        document.getElementById("sparePostForm").classList.add("hidden");
+        alert("For-Sale Ad එක සාර්ථකව Publish විය!");
+        loadSparePartsFeed();
+      } catch (err) {
+        alert("Spare Part Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish For-Sale Ad";
+      }
+    }
+
+    function submitWantedRequest(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitWantedBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Request...";
+
+      try {
+        const rawBudget = document.getElementById("wantedBudget").value;
+        const reqItem = {
+          id: "wanted_" + Date.now(),
+          listingType: "WANTED",
+          sellerUid: currentUser.uid,
+          sellerMemberId: currentUserProfile.phone || currentUserProfile.memberId || "",
+          sellerName: currentUserProfile.name || currentUserProfile.phone || "Technician",
+          sellerCity: currentUserProfile.city || "",
+          partType: document.getElementById("wantedType").value,
+          condition: "Wanted Request",
+          price: rawBudget ? Number(rawBudget) : null,
+          title: document.getElementById("wantedTitle").value.trim(),
+          phone: document.getElementById("wantedPhone").value.trim(),
+          description: document.getElementById("wantedDesc").value.trim(),
+          imageUrl: "",
+          sold: false,
+          createdAt: Date.now()
+        };
+
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.spares) || "[]");
+        list.unshift(reqItem);
+        localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(list));
+        syncDocToFirebase("spares", reqItem.id, reqItem);
+
+        document.getElementById("wantedBudget").value = "";
+        document.getElementById("wantedTitle").value = "";
+        document.getElementById("wantedDesc").value = "";
+        document.getElementById("wantedPostForm").classList.add("hidden");
+        alert("Wanted Request එක සාර්ථකව Publish විය!");
+        loadSparePartsFeed();
+      } catch (err) {
+        alert("Wanted Request Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Wanted Request";
+      }
+    }
+
+    function normalizeListingType(item) {
+      const raw = String(item.listingType || "").toUpperCase();
+      if (raw === "WANTED" || String(item.id || "").startsWith("wanted_")) return "WANTED";
+      return "SELL";
+    }
+
+    function loadSparePartsFeed() {
+      allSpareParts = JSON.parse(localStorage.getItem(STORAGE_KEYS.spares) || "[]");
+      document.getElementById("marketCountBadge").textContent = allSpareParts.length;
+      renderSpareParts();
+      if (isAdminUser()) renderAdminAllPosts();
+
+      if (firebaseReady) {
+        pullCollectionFromFirebase("spares").then(remote => {
+          if (remote && remote.length) {
+            remote.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(remote));
+            allSpareParts = remote;
+            document.getElementById("marketCountBadge").textContent = allSpareParts.length;
+            renderSpareParts();
+            if (isAdminUser()) renderAdminAllPosts();
+          }
+        });
+      }
+    }
+
+    function renderSpareParts() {
+      const q = (document.getElementById("spareSearchInput").value || "").toLowerCase().trim();
+      const modeFilter = document.getElementById("marketModeFilter").value;
+      const typeFilter = document.getElementById("spareFilterType").value;
+
+      const filtered = allSpareParts.filter(p => {
+        const mode = normalizeListingType(p);
+        const matchMode = modeFilter === "ALL" || mode === modeFilter;
+        const matchType = typeFilter === "ALL" || p.partType === typeFilter;
+        const hay = `${p.title} ${p.partType} ${p.condition} ${p.description} ${p.sellerName} ${p.sellerCity} ${p.phone}`.toLowerCase();
+        return matchMode && matchType && (!q || hay.includes(q));
+      });
+
+      const grid = document.getElementById("sparePartsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card-sm muted" style="grid-column:1/-1;text-align:center;padding:28px;">ගැළපෙන PCB / Spare Parts ads හෝ Wanted requests හමු නොවීය.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isWanted = normalizeListingType(p) === "WANTED";
+        const canManage = currentUserProfile && (isAdminUser() || (currentUser && p.sellerUid === currentUser.uid));
+        const waPhone = formatWaNumber(p.phone);
+
+        const priceLabel = isWanted
+          ? (p.price ? `Budget: ~Rs. ${Number(p.price).toLocaleString()}` : "WANTED")
+          : `Rs. ${Number(p.price || 0).toLocaleString()}`;
+
+        const waMsg = isWanted
+          ? `Hi, SL Tech Hub එකේ දැකපු Wanted Request (${p.title}) සඳහා මා ළඟ part එක තියෙනවා.`
+          : `Hi, SL Tech Hub එකේ දැකපු ${p.title} ගැන අහන්න කතා කළේ.`;
+
+        return `
+          <article class="post-card" style="${p.sold ? 'opacity:0.78;' : ''}">
+            <div>
+              ${!isWanted && p.imageUrl ? `
+                <div class="post-thumb-wrap" onclick="openImageModal('${encodeURIComponent(p.imageUrl)}')">
+                  <img src="${escapeAttr(p.imageUrl)}" alt="${escapeAttr(p.title)}" class="post-thumb" />
+                  <span class="pill pill-orange" style="position:absolute;top:10px;left:10px;">
+                    FOR SALE • ${escapeHtml(p.partType)} • ${escapeHtml(p.condition)}
+                  </span>
+                  ${p.sold ? `<span class="pill pill-rose" style="position:absolute;top:10px;right:10px;">SOLD</span>` : ''}
+                  <span class="pill" style="position:absolute;bottom:10px;right:10px;background:rgba(17,24,39,0.78);color:#fff;">🔍 Zoom Photo</span>
+                </div>
+              ` : `
+                <div class="row-between" style="padding:14px 15px 0;">
+                  <span class="pill pill-sky">🙋 WANTED • ${escapeHtml(p.partType)}</span>
+                  ${p.sold ? `<span class="pill pill-emerald">FULFILLED</span>` : `<span class="pill pill-amber">OPEN</span>`}
+                </div>
+              `}
+
+              <div class="post-body">
+                <div class="row-between" style="align-items:flex-start;">
+                  <h3 style="margin:0;font-size:15px;font-weight:700;color:#111827;">${escapeHtml(p.title)}</h3>
+                  <span class="pill ${isWanted ? 'pill-sky' : 'pill-orange'}" style="font-size:12px;">${priceLabel}</span>
+                </div>
+
+                <div class="info-box">${escapeHtml(p.description)}</div>
+
+                <div class="row-gap">
+                  <a href="tel:${escapeAttr(p.phone)}" class="btn ${isWanted ? 'btn-sky' : 'btn-orange'}" style="padding:6px 12px;font-size:12px;">
+                    📞 Call: ${escapeHtml(p.phone)}
+                  </a>
+                  ${waPhone ? `<a href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">💬 WhatsApp</a>` : ''}
+                  <button type="button" onclick="copyTextValue('${escapeAttr(p.phone)}', 'Phone number copy විය!')" class="btn btn-secondary">Copy No</button>
+                </div>
+
+                ${canManage ? `
+                  <div class="row-gap" style="padding-top:8px;border-top:1px solid #e5e7eb;">
+                    <button type="button" onclick="toggleSpareSold('${escapeAttr(p.id)}')" class="btn btn-secondary">
+                      ${isWanted ? (p.sold ? 'Mark Open' : 'Mark Fulfilled') : (p.sold ? 'Mark Available' : 'Mark Sold')}
+                    </button>
+                    <button type="button" onclick="deleteSparePart('${escapeAttr(p.id)}')" class="btn btn-danger">Delete Post</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="post-footer">
+              <span>🛠️ ${escapeHtml(p.sellerName)} ${p.sellerMemberId ? `[${escapeHtml(p.sellerMemberId)}]` : ""} ${p.sellerCity ? `• ${escapeHtml(p.sellerCity)}` : ""}</span>
+              <span>${new Date(p.createdAt || Date.now()).toLocaleDateString()}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleSpareSold(id) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.spares) || "[]");
+      const found = list.find(x => x.id === id);
+      if (found) {
+        found.sold = !found.sold;
+        localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(list));
+        syncDocToFirebase("spares", id, found);
+      }
+      loadSparePartsFeed();
+    }
+
+    function deleteSparePart(id) {
+      if (!confirm("මෙම Post එක delete කරන්නද?")) return;
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.spares) || "[]").filter(x => x.id !== id);
+      localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(list));
+      deleteDocFromFirebase("spares", id);
+      loadSparePartsFeed();
+    }
+
+    function copyTextValue(val, msg) {
+      navigator.clipboard.writeText(val);
+      alert(msg || "Copied!");
+    }
+
+    function quickDiagramQuery(q) {
+      document.getElementById("diagramQueryInput").value = q;
+      runDiagramSearch();
+    }
+
+    function runDiagramSearch() {
+      const raw = document.getElementById("diagramQueryInput").value.trim();
+      const q = raw || "TP.V56 schematic diagram";
+      const enc = encodeURIComponent(q);
+
+      document.getElementById("diagramSearchLinks").innerHTML = `
+        <a href="https://www.google.com/search?tbm=isch&q=${enc}" target="_blank" rel="noopener noreferrer" class="card-sm" style="text-decoration:none;display:block;">
+          <div style="font-size:14px;font-weight:700;color:#0284c7;">🖼️ Google Diagram Images</div>
+          <p class="muted" style="margin:4px 0 0;">"${escapeHtml(q)}" circuit images බලන්න</p>
+        </a>
+        <a href="https://www.google.com/search?q=${encodeURIComponent(q + ' schematic pdf service manual')}" target="_blank" rel="noopener noreferrer" class="card-sm" style="text-decoration:none;display:block;">
+          <div style="font-size:14px;font-weight:700;color:#15803d;">📄 Schematic & Service Manual</div>
+          <p class="muted" style="margin:4px 0 0;">PDF / Schematic docs search කරන්න</p>
+        </a>
+        <a href="https://www.google.com/search?q=${encodeURIComponent(q + ' datasheet pinout')}" target="_blank" rel="noopener noreferrer" class="card-sm" style="text-decoration:none;display:block;">
+          <div style="font-size:14px;font-weight:700;color:#ea580c;">🔌 IC Pinout & Datasheet</div>
+          <p class="muted" style="margin:4px 0 0;">Pin voltages & IC datasheet හොයන්න</p>
+        </a>
+      `;
+
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const matched = allRepairs.filter(r => {
+        const hay = `${r.brand} ${r.model} ${r.faultTitle} ${r.checkedParts} ${r.replacedPart}`.toLowerCase();
+        return terms.some(t => hay.includes(t));
+      });
+
+      const matchBox = document.getElementById("diagramMatchedRepairs");
+      matchBox.innerHTML = matched.length === 0
+        ? `<p class="muted" style="grid-column:1/-1;margin:0;">මෙම keyword එකට ගැළපෙන database notes තවම නැත.</p>`
+        : matched.slice(0, 12).map(r => buildRepairCardHtml(r)).join("");
+    }
+
+    function searchPartOnline() {
+      const q = (document.getElementById("partLookupInput").value || "").trim() || "1117 voltage regulator";
+      window.open(`https://www.google.com/search?q=${encodeURIComponent(q + " datasheet pinout equivalent")}`, "_blank", "noopener,noreferrer");
+    }
+
+    function renderPartLookup() {
+      const q = (document.getElementById("partLookupInput").value || "").toLowerCase().trim();
+      const box = document.getElementById("partLookupResults");
+      const list = allRepairs.filter(r => {
+        if (!q) return true;
+        const hay = `${r.brand} ${r.model} ${r.faultTitle} ${r.checkedParts} ${r.replacedPart}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (list.length === 0) {
+        box.innerHTML = `<p class="muted" style="margin:0;">Database එකේ ගැළපෙන IC / Component notes හමු නොවීය. උඩ තියෙන "Search Datasheet Online" button එකෙන් online හොයන්න.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.slice(0, 25).map(r => `
+        <div class="info-box row-between" style="padding:12px 14px;">
+          <div class="stack-sm" style="gap:4px;flex:1;min-width:220px;">
+            <div style="font-size:14px;font-weight:700;color:#111827;">
+              ${escapeHtml(r.brand)} — ${escapeHtml(r.model)}
+              <span style="color:#ea580c;">(${escapeHtml(r.faultTitle)})</span>
+            </div>
+            <p style="margin:0;color:#15803d;"><strong>Replaced / Solution:</strong> ${escapeHtml(r.replacedPart)}</p>
+            <p class="muted" style="margin:0;"><strong>Checked:</strong> ${escapeHtml(r.checkedParts)}</p>
+          </div>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(r.model + ' ' + r.brand + ' datasheet')}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Datasheet ↗</a>
+        </div>
+      `).join("");
+    }
+
+    function toggleSaveRepair(id) {
+      if (savedRepairIds.includes(id)) savedRepairIds = savedRepairIds.filter(x => x !== id);
+      else savedRepairIds.unshift(id);
+      localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(savedRepairIds));
+      updateSavedBadge();
+      renderRepairs();
+      renderSavedRepairs();
+    }
+
+    function updateSavedBadge() {
+      document.getElementById("savedCountBadge").textContent = savedRepairIds.length;
+    }
+
+    function renderSavedRepairs() {
+      const grid = document.getElementById("savedRepairsGrid");
+      const savedList = allRepairs.filter(r => savedRepairIds.includes(r.id));
+      grid.innerHTML = savedList.length === 0
+        ? `<p class="muted" style="grid-column:1/-1;margin:0;">තවම repair records bookmark කර නැත.</p>`
+        : savedList.map(r => buildRepairCardHtml(r)).join("");
+    }
+
+    function loadAdminData() {
+      if (!isAdminUser()) return;
+      renderAdminAllPosts();
+      const users = Object.values(JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}"));
+      users.sort((a, b) => (b.lastLoginAt || 0) - (a.lastLoginAt || 0));
+      document.getElementById("activeMembersCountBadge").textContent = users.length;
+      renderAdminLoggedInUsers(users);
+      renderAdminLoginEvents();
+    }
+
+    function renderAdminLoggedInUsers(users) {
+      if (!isAdminUser()) return;
+      const container = document.getElementById("adminLoggedInUsersList");
+      if (!users.length) {
+        container.innerHTML = `<p class="muted" style="margin:0;">තවම කිසිවෙකු Phone Number එකෙන් Login වී නැත.</p>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Phone Number</th>
+              <th>Name</th>
+              <th>Logins</th>
+              <th>Last Login Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => {
+              const status = String(u.status || "active").toLowerCase();
+              const isActive = status !== "deactivated";
+              const pillCls = isActive ? "pill-emerald" : "pill-rose";
+              const lastLoginStr = u.lastLoginAt
+                ? new Date(u.lastLoginAt).toLocaleString()
+                : "-";
+              const waNum = formatWaNumber(u.phone);
+
+              return `
+                <tr>
+                  <td style="font-family:monospace;font-weight:700;color:#111827;">${escapeHtml(u.phone || "-")}</td>
+                  <td style="font-weight:600;color:#111827;">${escapeHtml(u.name || "-")}</td>
+                  <td style="font-family:monospace;font-weight:700;color:#ea580c;">${Number(u.loginCount || 1)}</td>
+                  <td style="font-size:11px;color:#374151;">${escapeHtml(lastLoginStr)}</td>
+                  <td><span class="pill ${pillCls}">${isActive ? "ACTIVE" : "DEACTIVATED"}</span></td>
+                  <td>
+                    <div class="row-gap">
+                      <button type="button" onclick="copyTextValue('${escapeAttr(u.phone || '')}', 'Phone number copy විය!')" class="btn btn-secondary">Copy</button>
+                      ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" rel="noopener noreferrer" class="btn btn-success">WA</a>` : ""}
+                      ${isActive
+                        ? `<button type="button" onclick="setMemberStatus('${escapeAttr(u.uid)}', 'deactivated')" class="btn btn-danger">Deactivate</button>`
+                        : `<button type="button" onclick="setMemberStatus('${escapeAttr(u.uid)}', 'active')" class="btn btn-success">Activate</button>`
+                      }
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAdminLoginEvents() {
+      if (!isAdminUser()) return;
+      const container = document.getElementById("adminLoginEventsList");
+      const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.loginLogs) || "[]");
+      if (!logs.length) {
+        container.innerHTML = `<p class="muted" style="margin:0;">Login history records නොමැත.</p>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Phone Number</th>
+              <th>Name</th>
+              <th>Login #</th>
+              <th>Date & Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs.slice(0, 30).map(item => `
+              <tr>
+                <td style="font-family:monospace;font-weight:700;color:#111827;">${escapeHtml(item.phone || "-")}</td>
+                <td>${escapeHtml(item.name || "-")}</td>
+                <td style="font-family:monospace;">#${Number(item.loginCount || 1)}</td>
+                <td style="font-size:11px;color:#374151;">${escapeHtml(new Date(item.loggedInAt || Date.now()).toLocaleString())}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function setMemberStatus(uid, nextStatus) {
+      if (!isAdminUser()) return;
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}");
+      if (users[uid]) {
+        users[uid].status = nextStatus;
+        localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+        syncDocToFirebase("users", uid, users[uid]);
+      }
+      loadAdminData();
+    }
+
+    function clearLoginHistory() {
+      if (!isAdminUser()) return;
+      if (!confirm("Recent login activity log එක clear කරන්නද?")) return;
+      localStorage.setItem(STORAGE_KEYS.loginLogs, JSON.stringify([]));
+      renderAdminLoginEvents();
+    }
+
+    function renderAdminAllPosts() {
+      if (!isAdminUser()) return;
+      const container = document.getElementById("adminAllPostsList");
+      if (!container) return;
+      const filter = document.getElementById("adminPostTypeFilter").value;
+
+      const combined = [
+        ...allRepairs.map(r => ({
+          kind: "REPAIR", id: r.id, title: `${r.brand} ${r.model} — ${r.faultTitle}`,
+          detail: `Solution: ${r.replacedPart}`, authorName: r.authorName,
+          memberId: r.authorMemberId || "-", phone: "", imageUrl: r.imageUrl || "",
+          statusLabel: r.category, createdAt: r.createdAt || 0
+        })),
+        ...allSpareParts.map(p => {
+          const kind = normalizeListingType(p);
+          return {
+            kind, id: p.id, title: p.title,
+            detail: `${p.description} ${p.price ? `(Rs. ${Number(p.price).toLocaleString()})` : ""}`,
+            authorName: p.sellerName, memberId: p.sellerMemberId || "-",
+            phone: p.phone || "", imageUrl: p.imageUrl || "",
+            statusLabel: kind === "WANTED" ? (p.sold ? "FULFILLED" : "WANTED OPEN") : (p.sold ? "SOLD" : "FOR SALE"),
+            createdAt: p.createdAt || 0
+          };
+        })
+      ].sort((a, b) => b.createdAt - a.createdAt);
+
+      const filtered = combined.filter(item => filter === "ALL" || item.kind === filter);
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="muted" style="margin:0;">මෙම කාණ්ඩය යටතේ posts නොමැත.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 50).map(item => {
+        const pillClass = item.kind === "REPAIR" ? "pill-emerald" : (item.kind === "SELL" ? "pill-orange" : "pill-sky");
+        const deleteCall = item.kind === "REPAIR" ? `deleteRepairRecord('${escapeAttr(item.id)}')` : `deleteSparePart('${escapeAttr(item.id)}')`;
+
+        return `
+          <div class="info-box row-between" style="padding:12px;">
+            <div class="row-gap" style="align-items:flex-start;gap:12px;flex:1;min-width:240px;">
+              ${item.imageUrl
+                ? `<img src="${escapeAttr(item.imageUrl)}" onclick="openImageModal('${encodeURIComponent(item.imageUrl)}')" style="width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #d1d5db;flex-shrink:0;" />`
+                : `<div style="width:56px;height:56px;border-radius:8px;background:#f3f4f6;border:1px solid #d1d5db;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${item.kind === 'WANTED' ? '🙋' : '🔧'}</div>`
+              }
+              <div style="font-size:12px;">
+                <div class="row-gap" style="margin-bottom:4px;">
+                  <span class="pill ${pillClass}">${item.kind} • ${escapeHtml(item.statusLabel)}</span>
+                  <span class="pill pill-orange">[${escapeHtml(item.memberId)}]</span>
+                  <strong style="color:#111827;">${escapeHtml(item.authorName)}</strong>
+                  ${item.phone ? `<span class="muted">(${escapeHtml(item.phone)})</span>` : ""}
+                </div>
+                <div style="font-weight:700;font-size:13px;color:#111827;">${escapeHtml(item.title)}</div>
+                <div class="muted" style="margin-top:2px;">${escapeHtml(item.detail)}</div>
+              </div>
+            </div>
+            <div class="row-gap">
+              ${item.kind !== "REPAIR" ? `<button type="button" onclick="toggleSpareSold('${escapeAttr(item.id)}')" class="btn btn-secondary">Toggle Status</button>` : ""}
+              <button type="button" onclick="${deleteCall}" class="btn btn-danger">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportOfflineBackup() {
+      const payload = {
+        app: "SL Tech Repair Hub Hybrid",
+        exportedAt: new Date().toISOString(),
+        users: JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}"),
+        loginLogs: JSON.parse(localStorage.getItem(STORAGE_KEYS.loginLogs) || "[]"),
+        repairs: JSON.parse(localStorage.getItem(STORAGE_KEYS.repairs) || "[]"),
+        spares: JSON.parse(localStorage.getItem(STORAGE_KEYS.spares) || "[]"),
+        saved: JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || "[]")
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sl-tech-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImportBackup() {
+      document.getElementById("backupFileInput").click();
+    }
+
+    function handleImportBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data.repairs) || !Array.isArray(data.spares)) {
+            throw new Error("Invalid backup file format.");
+          }
+          if (data.users && typeof data.users === "object") {
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(data.users));
+          }
+          if (Array.isArray(data.loginLogs)) {
+            localStorage.setItem(STORAGE_KEYS.loginLogs, JSON.stringify(data.loginLogs));
+          }
+          localStorage.setItem(STORAGE_KEYS.repairs, JSON.stringify(data.repairs));
+          localStorage.setItem(STORAGE_KEYS.spares, JSON.stringify(data.spares));
+          localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(Array.isArray(data.saved) ? data.saved : []));
+          savedRepairIds = Array.isArray(data.saved) ? data.saved : [];
+          updateSavedBadge();
+          loadRepairsFeed();
+          loadSparePartsFeed();
+          if (isAdminUser()) loadAdminData();
+          alert("Backup එක සාර්ථකව Restore විය!");
+        } catch (err) {
+          alert("Restore Error: " + err.message);
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openImageModal(encodedSrc) {
+      const src = decodeURIComponent(encodedSrc || "");
+      if (!/^https?:\/\/|^data:image\/|^blob:/i.test(src)) return;
+      document.getElementById("modalImgSrc").src = src;
+      document.getElementById("imageModal").classList.remove("hidden");
+    }
+
+    function closeImageModal() {
+      document.getElementById("imageModal").classList.add("hidden");
+      document.getElementById("modalImgSrc").src = "";
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, "&#96;");
+    }
+  </script>
+</body>
+</html>
