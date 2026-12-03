@@ -9,8 +9,7 @@
 
   <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -435,7 +434,7 @@
   </header>
 
   <div id="storageStatusBanner" class="status-banner">
-    💾 <strong>Local + Firebase Sync Ready:</strong> දත්ත Local Storage සහ Firebase Firestore (<code>smart-cool-solutions</code>) සමඟ sync වේ.
+    💾 <strong>Local + Realtime DB Ready:</strong> දත්ත Local Storage සහ Firebase Realtime DB (<code>smart-cool-solutions</code>) සමඟ sync වේ.
   </div>
 
   <main class="main-wrap">
@@ -922,58 +921,50 @@
       savedRepairIds = [];
     }
 
-    // Initialize Firebase Firestore for smart-cool-solutions
+    // Initialize Firebase Realtime DB for smart-cool-solutions
     (function initFirebaseBridge() {
       const banner = document.getElementById("storageStatusBanner");
-      if (FIREBASE_CONFIG.enabled && window.firebase && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("YOUR_")) {
+      if (FIREBASE_CONFIG.enabled && window.firebase && FIREBASE_CONFIG.databaseURL) {
         try {
           if (!firebase.apps.length) {
             firebase.initializeApp(FIREBASE_CONFIG);
           }
-          firebaseDb = firebase.firestore();
+          firebaseDb = firebase.database();
           firebaseReady = true;
-          banner.innerHTML = `☁️ <strong>Local + Firebase Sync Active (<code>${FIREBASE_CONFIG.projectId}</code>):</strong> දත්ත Local Storage සහ Firebase Firestore දෙකෙහිම save වේ.`;
+          banner.innerHTML = `☁️ <strong>Local + Realtime DB Sync Active (<code>${FIREBASE_CONFIG.projectId}</code>):</strong> දත්ත Local Storage සහ Realtime Database දෙකෙහිම sync වේ.`;
           banner.style.background = "#ecfdf5";
           banner.style.borderColor = "#a7f3d0";
           banner.style.color = "#065f46";
         } catch (err) {
           console.warn("Firebase init error, using Local mode:", err);
-          banner.innerHTML = `⚠️ <strong>Local Mode Active:</strong> Firebase init error (${err.message}). Local Storage දත්ත සාමාන්‍ය පරිදි ක්‍රියා කරයි.`;
+          banner.innerHTML = `⚠️ <strong>Local Mode Active:</strong> ${err.message}`;
         }
       }
     })();
 
     function syncDocToFirebase(collectionName, docId, payload) {
       if (!firebaseReady || !firebaseDb) return Promise.resolve();
-      try {
-        return firebaseDb.collection(collectionName).doc(String(docId)).set(payload, { merge: true }).catch(err => {
-          console.warn("Firebase sync error:", err.message);
-        });
-      } catch (err) {
-        console.warn("Firebase sync error:", err.message);
-        return Promise.resolve();
-      }
+      return firebaseDb.ref(`${collectionName}/${String(docId)}`).update(payload).catch(err => {
+        console.warn("Realtime DB sync error:", err.message);
+      });
     }
 
     function deleteDocFromFirebase(collectionName, docId) {
       if (!firebaseReady || !firebaseDb) return Promise.resolve();
-      try {
-        return firebaseDb.collection(collectionName).doc(String(docId)).delete().catch(err => {
-          console.warn("Firebase delete error:", err.message);
-        });
-      } catch (err) {
-        console.warn("Firebase delete error:", err.message);
-        return Promise.resolve();
-      }
+      return firebaseDb.ref(`${collectionName}/${String(docId)}`).remove().catch(err => {
+        console.warn("Realtime DB delete error:", err.message);
+      });
     }
 
     async function pullCollectionFromFirebase(collectionName) {
       if (!firebaseReady || !firebaseDb) return null;
       try {
-        const snap = await firebaseDb.collection(collectionName).get();
-        return snap.docs.map(d => d.data());
+        const snap = await firebaseDb.ref(collectionName).get();
+        if (!snap.exists()) return [];
+        const val = snap.val();
+        return Array.isArray(val) ? val.filter(Boolean) : Object.values(val || {});
       } catch (err) {
-        console.warn("Firebase pull error:", err.message);
+        console.warn("Realtime DB pull error:", err.message);
         return null;
       }
     }
@@ -1229,7 +1220,6 @@
       localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
       syncDocToFirebase("users", uid, prof);
 
-      // Add login event to loginLogs
       let logs = [];
       try {
         logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.loginLogs) || "[]");
@@ -2019,9 +2009,38 @@
         : savedList.map(r => buildRepairCardHtml(r)).join("");
     }
 
-    function loadAdminData() {
+    async function loadAdminData() {
       if (!isAdminUser()) return;
       renderAdminAllPosts();
+
+      if (firebaseReady) {
+        const [remoteUsers, remoteLogs] = await Promise.all([
+          pullCollectionFromFirebase("users"),
+          pullCollectionFromFirebase("login_logs")
+        ]);
+
+        if (remoteUsers && remoteUsers.length) {
+          const localUsers = JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}");
+          remoteUsers.forEach(u => {
+            if (u && u.uid) {
+              localUsers[u.uid] = Object.assign({}, localUsers[u.uid] || {}, u);
+            }
+          });
+          localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(localUsers));
+        }
+
+        if (remoteLogs && remoteLogs.length) {
+          const localLogs = JSON.parse(localStorage.getItem(STORAGE_KEYS.loginLogs) || "[]");
+          const map = new Map();
+          localLogs.forEach(l => { if (l && l.id) map.set(l.id, l); });
+          remoteLogs.forEach(l => { if (l && l.id) map.set(l.id, l); });
+          const mergedLogs = Array.from(map.values())
+            .sort((a, b) => (b.loggedInAt || 0) - (a.loggedInAt || 0))
+            .slice(0, 200);
+          localStorage.setItem(STORAGE_KEYS.loginLogs, JSON.stringify(mergedLogs));
+        }
+      }
+
       const users = Object.values(JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "{}"));
       users.sort((a, b) => (b.lastLoginAt || 0) - (a.lastLoginAt || 0));
       document.getElementById("activeMembersCountBadge").textContent = users.length;
